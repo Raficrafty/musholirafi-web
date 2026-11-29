@@ -25,7 +25,7 @@
         '<button type="button" class="lb-btn lb-x" aria-label="Tutup penampil gambar">' + IC.x + "</button>" +
         '<figure class="lb-fig">' +
           '<div class="lb-frame"><img class="lb-img" alt="" decoding="async"></div>' +
-          '<figcaption class="lb-bar"><span class="lb-cap"></span><span class="ev vis" title="Gambar dibuat dengan AI mengikuti rancangan, bukan foto kursi jadi.">Visualisasi AI</span><span class="lb-count num" aria-live="polite"></span></figcaption>' +
+          '<figcaption class="lb-bar"><span class="lb-cap"></span><span class="lb-count num" aria-live="polite"></span></figcaption>' +
         "</figure>" +
         '<button type="button" class="lb-btn lb-nav lb-prev" aria-label="Gambar sebelumnya">' + IC.l + "</button>" +
         '<button type="button" class="lb-btn lb-nav lb-next" aria-label="Gambar berikutnya">' + IC.r + "</button>" +

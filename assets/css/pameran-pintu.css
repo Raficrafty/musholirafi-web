@@ -1,5 +1,6 @@
 /* =========================================================
-   PINTU PAMERAN. Gaya untuk tab "Karya dan riset | Pameran" dan kartu pintu di karya.html.
+   PINTU PAMERAN. Gaya untuk tab "Karya dan riset | Pameran" dan kartu "Pameran tiga kursi" di karya.html.
+   Kartu berada di dalam blok #pameran, di bawah kartu AURANDA.
    Dimuat hanya oleh karya.html, jadi style.css tidak berubah.
    Warna lewat token di sini (versi terang dan gelap). Judul kartu dan tombol memakai gradasi.
    Kartu selalu berlatar malam, seperti galeri di pameran.html.
@@ -14,8 +15,8 @@
   --pp-edge:rgba(23,20,70,.18);
   --pp-a:#F8D58E;
   --pp-b:#EE9C60;
-  --pp-sel-a:#F8D58E;
-  --pp-sel-b:#EE9C60;
+  --pp-div-a:#F8D58E;
+  --pp-div-b:#EE9C60;
   --pp-pin-a:#F2C58C;
   --pp-pin-b:#CB7C8E;
   --pp-sra-a:#A9BEFF;
@@ -41,10 +42,9 @@
 .subnav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;font-size:.92rem;text-decoration:none;transition:border-color .25s,color .25s}
 .subnav a:hover{border-color:var(--line-strong);color:var(--ink)}
 .subnav a[aria-current="page"]{color:var(--on-grad);border-color:transparent;background:var(--g-warm)}
-.subnav-n{font-family:var(--font-mono);font-size:.68rem;font-weight:500;padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
 
-/* kartu pintu ke pameran */
-.pintu-pameran{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:clamp(4px,2vw,24px);margin:0 0 clamp(40px,6vw,72px);border-radius:var(--r-lg);overflow:hidden;color:var(--pp-ink);border:1px solid var(--pp-edge);box-shadow:var(--shadow-lg);
+/* kartu ke pameran tiga kursi, di dalam blok #pameran di bawah kartu AURANDA */
+.pintu-pameran{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:clamp(4px,2vw,24px);margin:clamp(18px,2.6vw,28px) 0 0;border-radius:var(--r-lg);overflow:hidden;color:var(--pp-ink);border:1px solid var(--pp-edge);box-shadow:var(--shadow-lg);
   background:radial-gradient(60% 80% at 78% 78%,rgba(169,190,255,.2),transparent 70%),radial-gradient(40% 60% at 96% 6%,rgba(248,213,142,.14),transparent 70%),linear-gradient(135deg,var(--pp-0),var(--pp-1) 56%,var(--pp-2))}
 .pp-copy{display:grid;gap:14px;justify-items:start;padding:clamp(26px,4vw,54px)}
 .pp-chip{font-size:.74rem;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--pp-line);background:rgba(255,255,255,.07);color:var(--pp-ink)}
@@ -53,7 +53,7 @@
 .pp-cta{margin-top:6px}
 .pp-art{list-style:none;margin:0;padding:clamp(14px,2vw,30px) clamp(14px,2.4vw,34px) clamp(18px,2.4vw,30px) 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:0}
 .pp-art li{min-width:0}
-.pp-art li:nth-child(1){--a:var(--pp-sel-a);--b:var(--pp-sel-b)}
+.pp-art li:nth-child(1){--a:var(--pp-div-a);--b:var(--pp-div-b)}
 .pp-art li:nth-child(2){--a:var(--pp-pin-a);--b:var(--pp-pin-b)}
 .pp-art li:nth-child(3){--a:var(--pp-sra-a);--b:var(--pp-sra-b)}
 .pp-art li:nth-child(2){position:relative;z-index:1;margin:0 -7%;transform:translateY(-5%)}

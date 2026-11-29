@@ -180,3 +180,18 @@ Yang perlu dijaga:
 - Layar TV di render sudah dibuat gelap supaya tidak memperlihatkan tayangan atau logo milik orang lain. Kalau render baru memperlihatkan layar TV menyala, gelapkan dulu sebelum dipakai.
 - Gambar di tur ditulis sebagai visualisasi AI dari render Enscape. Kalimatnya ada di `tur-data.js` (`catatan`) dan di `pameran-semester-3.html`. Ubah di dua tempat itu kalau cara pembuatan gambarnya berbeda.
 - Tur tidak memakai cookie dan tidak menyimpan data pengunjung.
+
+## 14. Pameran tiga kursi (Divantara, Pinarak, Srawung)
+Kartu "Pameran tiga kursi" ada di halaman Karya, di dalam bagian Pameran, tepat di bawah kartu AURANDA. Tombolnya membuka `pameran.html` (galeri), lalu tiap kursi punya halaman sendiri: `kursi-divantara.html`, `kursi-pinarak.html`, dan `kursi-srawung.html`. Kursi pertama dulu bernama Selonjor. Alamat lamanya, `kursi-selonjor.html`, sekarang otomatis mengarah ke alamat baru, jadi tautan yang sudah terlanjur dibagikan tetap jalan.
+
+Halaman kursi tidak ditulis tangan. Isinya (teks, ukuran, harga satuan, langkah rakit, keterangan gambar) ada di `tools/pameran/chairs.py`, lalu dibuat menjadi HTML oleh `tools/pameran/gen_site.py`. Kalau mau mengubah isi, minta Claude. Contoh perintah: "Ubah harga jati di RAB Pinarak jadi Rp 10.000.000 per meter kubik" atau "Tambah satu gambar suasana baru di halaman Divantara". Jangan mengedit `pameran.html` dan `kursi-*.html` langsung, karena akan tertimpa saat dibuat ulang.
+
+Yang boleh kamu ganti sendiri:
+- Lembar gambar kerja: timpa `assets/img/pameran-gk-a01.webp` dan kawan-kawannya dengan file baru bernama sama (lebar sekitar 2000 px, format .webp).
+- Gambar suasana: tiap gambar punya dua berkas, `-m.webp` (lebar 1100 px) untuk galeri dan `-l.webp` (lebar 1900 px) untuk layar penuh. Menambah gambar baru butuh satu baris di `chairs.py`, jadi minta Claude.
+
+Yang perlu dijaga:
+- Kursinya masih rancangan. Jangan menulis "sudah dibuat" sebelum ada foto kursi jadi.
+- Tidak ada nama dosen, NIM, atau wajah pemilik di halaman pameran. Kop lembar gambar kerja sudah ditutup di bagian itu.
+- Gambar suasana ruang dibuat dengan AI. Atas permintaanmu (29 November 2026) halamannya tidak lagi memakai label AI. Yang tersisa hanya kalimat bahwa kursinya masih rancangan dan gambarnya bukan foto kursi jadi.
+- Model 3D memakai three.js yang disimpan di `assets/vendor/three.min.js`, jadi tidak memanggil server lain.

@@ -33,7 +33,7 @@ BODY_TOP = SRC[SRC.index("<body>"):SRC.index('<main id="konten">')]
 BODY_BOTTOM = SRC[SRC.index("</main>") + len("</main>"):].replace('<a href="#karya">Karya dan riset</a>', '<a href="karya.html">Karya dan riset</a>')
 FONTS = "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1&family=Martian+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
 
-def head(title, desc, path, og, scripts):
+def head(title, desc, path, og, scripts, robots="index, follow, max-image-preview:large", extra=""):
     t, d = E(title), E(desc)
     url = f"{SITE}/{path}"
     img = f"{SITE}/{og}"
@@ -45,8 +45,8 @@ def head(title, desc, path, og, scripts):
 <title>{t}</title>
 <meta name="description" content="{d}">
 <meta name="author" content="Musholi Rafi">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<link rel="canonical" href="{url}">
+<meta name="robots" content="{robots}">
+{extra}<link rel="canonical" href="{url}">
 <meta name="theme-color" content="#FBF7F1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13111B" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -91,7 +91,6 @@ EV = {
     "RF": ("ref", "Referensi", "Referensi: dari rujukan umum dan teknik yang sudah dikenal."),
     "ES": ("est", "Estimasi", "Estimasi: perkiraan yang belum dicek ke penjual atau pengrajin."),
     "HP": ("hip", "Hipotesis", "Hipotesis: dugaan perancang yang menunggu gambar kerja."),
-    "VS": ("vis", "Visualisasi AI", "Visualisasi AI: gambar suasana dibuat dengan AI mengikuti rancangan, bukan foto kursi jadi."),
 }
 
 def ev(k):
@@ -128,9 +127,9 @@ def sec_head(kicker, h2, lede):
       </header>"""
 
 # ------------------------------------------------------------------ panggung (hero)
-TOGGLE = {"selonjor": [("dingklik", "Dingklik")], "srawung": [("ottoman", "Ottoman")]}
+TOGGLE = {"divantara": [("dingklik", "Dingklik")], "srawung": [("ottoman", "Ottoman")]}
 ALT_POSTER = {
-    "selonjor": "Kursi Selonjor dalam model 3D, tampak serong. Rangka jati, anyaman cane, bantal lurik, dan dingklik di depannya.",
+    "divantara": "Kursi Divantara dalam model 3D, tampak serong. Rangka jati, anyaman cane, bantal lurik, dan dingklik di depannya.",
     "pinarak": "Kursi Pinarak dalam model 3D, tampak serong. Kursi tamu jati dengan papan lengan lebar dan dudukan cane.",
     "srawung": "Sofa Srawung dalam model 3D, tampak serong. Sofa dua dudukan dengan lengan kisi dan ottoman di depannya.",
 }
@@ -201,7 +200,7 @@ def stage(c):
       </div>
     </div>
     <div class="wrap stage-top">
-      <nav class="crumbs" aria-label="Jejak halaman"><a href="karya.html">Karya</a><span aria-hidden="true">/</span><a href="pameran.html">Pameran</a><span aria-hidden="true">/</span><span aria-current="page">{E(n)}</span></nav>
+      <nav class="crumbs" aria-label="Jejak halaman"><a href="karya.html#pameran">Karya</a><span aria-hidden="true">/</span><a href="pameran.html">Pameran</a><span aria-hidden="true">/</span><span aria-current="page">{E(n)}</span></nav>
       <span class="status-chip">Rancangan 2026</span>
     </div>
     <p class="stage-hint"><span class="hint-fine">Seret untuk memutar. Klik model lalu gulir untuk zoom. Klik bagian kursi untuk melihat namanya.</span><span class="hint-coarse">Geser untuk memutar, cubit untuk zoom. Ketuk bagian kursi untuk melihat namanya.</span></p>
@@ -213,14 +212,14 @@ def intro(c):
         f'<li><span class="num"><b>{E(v)}</b>{(" " + E(u)) if u else ""}</span><span class="lbl">{E(l)}</span>{ev(e)}</li>'
         for l, v, u, e in c["fakta"])
     up = lambda t: t[:1].upper() + t[1:]
-    legend = "".join(f'<li>{ev(k)}<span>{E(up(EV[k][2].split(": ", 1)[1]))}</span></li>' for k in ["GK", "MD", "RF", "ES", "HP", "VS"])
+    legend = "".join(f'<li>{ev(k)}<span>{E(up(EV[k][2].split(": ", 1)[1]))}</span></li>' for k in ["GK", "MD", "RF", "ES", "HP"])
     return f"""<section class="k-intro">
     <div class="wrap k-intro-grid">
       <div class="k-copy" data-reveal>
         <p class="k-tag">{E(c['tagline'])}</p>
         <dl class="k-def"><dt>{E(c['arti_kata'])}</dt><dd>{E(c['arti'])}</dd></dl>
         <p class="k-lede">{E(c['lede'])}</p>
-        <p class="k-status-note"><b>{E(c['jenis'])}.</b> Kursi ini masih rancangan. Gambar di halaman ini adalah model 3D dari SketchUp dan visualisasi suasana dari AI, bukan foto kursi jadi.</p>
+        <p class="k-status-note"><b>{E(c['jenis'])}.</b> Kursi ini masih rancangan. Gambar di halaman ini adalah model 3D dari SketchUp dan gambaran suasana ruang, bukan foto kursi jadi.</p>
       </div>
       <div class="k-data" data-reveal>
         <ul class="k-facts">{fk}</ul>
@@ -238,7 +237,8 @@ def filosofi(c):
     pr = "".join(f'<li><h3>{E(t)}</h3><p>{E(x)}</p>{ev(e)}</li>' for t, x, e in c["prinsip"])
     extra = ""
     if c["arti_lain"]:
-        extra += f'<aside class="callout k-callout" data-reveal><b>Nama konsep</b><p>{E(c["arti_lain"])}</p></aside>'
+        al = c["arti_lain"] if isinstance(c["arti_lain"], list) else [c["arti_lain"]]
+        extra += f'<aside class="callout k-callout" data-reveal><b>{E(c.get("arti_lain_judul", "Nama konsep"))}</b>{paras(al)}</aside>'
     if c["cek_struktur"]:
         cs = c["cek_struktur"]
         extra += f'<aside class="callout k-callout" data-reveal><b>{E(cs["judul"])}</b><p>{E(cs["teks"])}</p>{ev(cs["label"])}</aside>'
@@ -260,7 +260,7 @@ def filosofi(c):
     </div>
   </section>"""
 
-# ------------------------------------------------------------------ suasana ruang (visualisasi AI)
+# ------------------------------------------------------------------ suasana ruang
 def sw_tile(key):
     s = SUASANA[key]
     base = f"assets/img/pameran-suasana-{key}"
@@ -269,8 +269,6 @@ def sw_tile(key):
             f'<img src="{base}-m.webp" alt="{E(s["alt"])}" width="1100" height="{h}" loading="lazy" decoding="async">'
             f'<span class="sw-cap">{E(s["cap"])}</span></a></li>')
 
-SW_NOTE = "Gambar ini dibuat dengan AI (Gemini) mengikuti rancangan, bukan foto kursi jadi. Bentuk dan detailnya bisa berbeda dari model 3D dan gambar kerja. Ukuran dan bahan yang berlaku ada di halaman tiap kursi."
-
 def suasana(c):
     keys = c["suasana"]
     tiles = "".join(sw_tile(k) for k in keys)
@@ -278,7 +276,6 @@ def suasana(c):
     <div class="wrap">
       {sec_head("Suasana", "Kursi di dalam ruang", c["suasana_lede"])}
       <ul class="sw-grid sw-n{len(keys)}" data-lightbox data-stagger>{tiles}</ul>
-      <p class="sw-note" data-reveal>{ev("VS")} <span>{E(SW_NOTE)}</span></p>
     </div>
   </section>"""
 
@@ -300,7 +297,7 @@ def rakit(c):
     for i, s in enumerate(c["langkah"]):
         chips = "".join(f"<span>{E(x)}</span>" for x in s["chip"])
         li += f"""<li class="step" data-step="{i}"><button type="button" class="step-btn" aria-label="Lompat ke langkah {i + 1}: {E(s['judul'])}"><span class="step-no num">{i + 1}</span><span class="step-body"><b>{E(s['judul'])}</b><span class="step-text">{E(s['teks'])}</span><span class="step-chips">{chips}</span></span></button></li>"""
-    note = ("Urutan mengikuti lembar GK-A04 dan GK-A05, lalu dilengkapi dingklik dari model 3D." if c["slug"] == "selonjor"
+    note = ("Urutan mengikuti lembar GK-A04 dan GK-A05, lalu dilengkapi dingklik dari model 3D." if c["slug"] == "divantara"
             else "Urutan ini hipotesis dari struktur model 3D. Nanti dicocokkan dengan gambar kerja seri " + c["gk"] + ".")
     return f"""<section class="section k-sec" id="rakit">
     <div class="wrap">
@@ -317,7 +314,7 @@ def rakit(c):
         </div>
         <ol class="asm-steps" id="asm-steps">{li}</ol>
       </div>
-      <p class="k-note" data-reveal>{ev('GK' if c['slug'] == 'selonjor' else 'HP')} {E(note)}</p>
+      <p class="k-note" data-reveal>{ev('GK' if c['slug'] == 'divantara' else 'HP')} {E(note)}</p>
     </div>
   </section>"""
 
@@ -416,7 +413,7 @@ def gambar(c):
         viewer = f'<div class="dw-empty"><b>Gambar kerja seri {E(c["gk"])} belum dipasang.</b><p>Ukuran di halaman ini diambil dari model 3D rancangan. Lembar gambar kerja resmi akan ditambahkan di bagian ini kalau sudah selesai digambar.</p></div>'
         notehtml = ""
     rows = ""
-    src_ev = "GK" if c["slug"] == "selonjor" else "MD"
+    src_ev = "GK" if c["slug"] == "divantara" else "MD"
     for kode, nama, q, t, w, L, bahan, kind, ket in c["komponen"]:
         ukuran = f"{fmt(t, 0)} × {fmt(w, 0)} × {fmt(L, 0)}"
         rows += f'<tr><th scope="row" class="num">{E(kode)}</th><td>{E(nama)}</td><td class="r num">{q}</td><td class="num">{ukuran}</td><td>{E(bahan)}</td><td>{E(ket)}</td></tr>'
@@ -427,7 +424,7 @@ def gambar(c):
           <thead><tr><th scope="col">Kode</th><th scope="col">Bagian</th><th scope="col" class="r">Jml</th><th scope="col">Ukuran jadi</th><th scope="col">Bahan</th><th scope="col">Catatan</th></tr></thead>
           <tbody>{rows}</tbody></table></div>
       </div>"""
-    lede = ("Lembar gambar kerja asli. Perbesar untuk membaca ukuran dan detail sambungannya." if c["lembar"]
+    lede = ("Lembar gambar kerja revisi 02. Perbesar untuk membaca ukuran dan detail sambungannya." if c["lembar"]
             else "Tampak dari model 3D dengan ukuran keseluruhan. Ukuran tiap bagian ada di daftar komponen, dan gambar kerja resmi menyusul." if sheets
             else "Ukuran lengkap bagian-bagiannya ada di daftar komponen. Gambar kerja resmi menyusul.")
     return f"""<section class="section k-sec" id="gambar">
@@ -538,7 +535,7 @@ def chair_page(c):
     return page(h, main)
 
 # ------------------------------------------------------------------ denah ruang
-PLACES = [("A", "Selonjor", 660, 860, -110, 2388.8, 1337.17, "selonjor"), ("A2", "Dingklik", 420, 540, -110, 1858.11, 1394.68, "selonjor"),
+PLACES = [("A", "Divantara", 660, 860, -110, 2388.8, 1337.17, "divantara"), ("A2", "Dingklik", 420, 540, -110, 1858.11, 1394.68, "divantara"),
           ("B", "Pinarak", 680, 660, 110, 896.37, 943.36, "pinarak"), ("C", "Srawung", 1400, 780, 0, 800.0, 2040.0, "srawung"), ("C2", "Ottoman", 600, 600, 0, 1080.0, 950.0, "srawung")]
 
 def plan_svg():
@@ -548,7 +545,7 @@ def plan_svg():
         return top - y
     out = [f'<svg class="plan" viewBox="-260 -120 3900 3470" role="img" aria-labelledby="plan-t plan-d" focusable="false">',
            '<title id="plan-t">Denah ruang keluarga 3,20 × 2,85 m</title>',
-           '<desc id="plan-d">Selonjor dengan dingklik di sisi timur menghadap ke barat. Pinarak di sisi barat menghadap ke timur. Srawung di dinding utara menghadap ke selatan dengan ottoman di depannya.</desc>',
+           '<desc id="plan-d">Divantara dengan dingklik di sisi timur menghadap ke barat. Pinarak di sisi barat menghadap ke timur. Srawung di dinding utara menghadap ke selatan dengan ottoman di depannya.</desc>',
            f'<rect class="p-floor" x="0" y="{Y(H)}" width="{W}" height="{H}"/>',
            f'<rect class="p-rug" x="650" y="{Y(2250)}" width="1700" height="1350" rx="30"/>',
            f'<rect class="p-wall" x="-{WALL}" y="0" width="{W + WALL}" height="{WALL}"/>',
@@ -586,7 +583,7 @@ def pameran_page():
         </li>"""
     peran = "".join(f"""<li class="p-role" data-chair="{c['slug']}"><b>{E(c['nama'])}</b><span>{E(t)}</span></li>""" for c, t in [
         (CHAIRS[0], "Pojok istirahat di sisi timur. Menghadap ke barat, dingklik di depannya."),
-        (CHAIRS[1], "Kursi tamu di sisi barat. Menghadap ke timur, berhadapan dengan Selonjor."),
+        (CHAIRS[1], "Kursi tamu di sisi barat. Menghadap ke timur, berhadapan dengan Divantara."),
         (CHAIRS[2], "Tempat berkumpul di dinding utara. Ottoman menjembatani sofa dengan dua kursi lainnya.")])
     sw_tiles = "".join(sw_tile(k) for k in SUASANA_URUT)
     sw_all = f"""<section class="section k-sec" id="suasana" aria-labelledby="sw-h">
@@ -597,19 +594,18 @@ def pameran_page():
         <p class="sec-lede">Sepuluh gambar suasana untuk membayangkan ketiga kursi dipakai sehari-hari, di ruang tamu, pojok baca, dan teras. Ketuk atau klik gambar untuk melihatnya lebih besar.</p>
       </header>
       <ul class="sw-grid sw-n{len(SUASANA_URUT)}" data-lightbox data-stagger>{sw_tiles}</ul>
-      <p class="sw-note" data-reveal>{ev("VS")} <span>{E(SW_NOTE)}</span></p>
     </div>
   </section>"""
-    main = f"""<main id="konten" class="pameran">
+    main = f"""<main id="konten" class="pameran-kursi">
   <section class="gal" aria-labelledby="g-judul">
     <div class="stage-bg" aria-hidden="true"></div>
     <div class="wrap gal-top">
-      <nav class="crumbs" aria-label="Jejak halaman"><a href="karya.html">Karya</a><span aria-hidden="true">/</span><span aria-current="page">Pameran</span></nav>
+      <nav class="crumbs" aria-label="Jejak halaman"><a href="karya.html#pameran">Karya</a><span aria-hidden="true">/</span><span aria-current="page">Pameran</span></nav>
       <span class="status-chip">Rancangan 2026</span>
     </div>
     <div class="wrap gal-head">
       <h1 id="g-judul" class="gal-title"><span>Pameran</span></h1>
-      <p class="gal-lede">Tiga kursi untuk satu ruang tamu. Selonjor untuk melambat, Pinarak untuk menyambut, Srawung untuk berkumpul. Pilih satu kursi untuk memutarnya dalam 3D dan melihat cara membuatnya.</p>
+      <p class="gal-lede">Tiga kursi untuk satu ruang tamu. Divantara untuk melambat, Pinarak untuk menyambut, Srawung untuk berkumpul. Pilih satu kursi untuk memutarnya dalam 3D dan melihat cara membuatnya.</p>
     </div>
     <ul class="wrap posters" id="posters">{posters}</ul>
   </section>
@@ -635,18 +631,38 @@ def pameran_page():
         <p class="sec-lede">Ketiga kursi dirancang dari nol di SketchUp, lengkap dengan bahan, sambungan, dan rotannya. Belum ada yang dibuat jadi, jadi semua gambar di sini adalah model 3D atau visualisasi.</p>
       </header>
       <div class="notes" data-stagger>
-        <div class="callout"><b>Selonjor</b><p>Sudah punya gambar kerja lengkap. Ukuran, sambungan, dan urutan rakit di halamannya diambil dari lembar gambar tersebut.</p></div>
+        <div class="callout"><b>Divantara</b><p>Sudah punya gambar kerja lengkap. Ukuran, sambungan, dan urutan rakit di halamannya diambil dari lembar gambar tersebut.</p></div>
         <div class="callout"><b>Pinarak dan Srawung</b><p>Ukurannya diukur dari model 3D. Urutan rakit dan detail sambungannya masih hipotesis dan akan dicocokkan dengan gambar kerja nanti.</p></div>
         <div class="callout"><b>Biaya</b><p>Perkiraan biaya memakai harga satuan estimasi yang belum dicek ke penjual. Semua angkanya bisa kamu ubah di halaman tiap kursi.</p></div>
       </div>
-      <p class="k-back" data-reveal><a class="btn soft" href="karya.html">Kembali ke Karya</a></p>
+      <p class="k-back" data-reveal><a class="btn soft" href="karya.html#pameran">Kembali ke Karya</a></p>
     </div>
   </section>
 </main>"""
     og = "assets/img/pameran-og.jpg" if exists("assets/img/pameran-og.jpg") else "assets/img/og-image.png"
     h = head("Pameran tiga kursi | Karya | Musholi Rafi",
-             "Pameran Selonjor, Pinarak, dan Srawung. Tiga kursi rotan dan jati rancangan Musholi Rafi dengan model 3D, gambar kerja, animasi sambungan, dan perkiraan biaya.",
+             "Pameran Divantara, Pinarak, dan Srawung. Tiga kursi rotan dan jati rancangan Musholi Rafi dengan model 3D, gambar kerja, animasi sambungan, dan perkiraan biaya.",
              "pameran.html", og, '<script src="assets/js/pameran-suasana.js" defer></script>')
+    return page(h, main)
+
+# ------------------------------------------------------------------ halaman pengalih (alamat lama kursi pertama)
+def pindah_page():
+    new = slug_url("divantara")
+    og = "assets/img/pameran-og-divantara.jpg" if exists("assets/img/pameran-og-divantara.jpg") else "assets/img/og-image.png"
+    main = f"""<main id="konten">
+  <section class="section" id="pindah">
+    <div class="wrap">
+      <header class="sec-head" data-reveal>
+        <p class="kicker"><span class="dim" aria-hidden="true"></span>Halaman pindah</p>
+        <h1>Kursi ini sekarang bernama Divantara</h1>
+        <p class="sec-lede">Kamu akan dibawa ke halaman barunya sebentar lagi. Kalau tidak berpindah, ketuk tombol di bawah.</p>
+      </header>
+      <p><a class="btn primary" href="{new}">Buka kursi Divantara</a></p>
+    </div>
+  </section>
+</main>"""
+    h = head("Halaman pindah ke Kursi Divantara | Musholi Rafi", "Kursi ini sekarang bernama Divantara.", new, og, "",
+             robots="noindex, follow", extra=f'<meta http-equiv="refresh" content="0; url={new}">\n')
     return page(h, main)
 
 # ------------------------------------------------------------------ data untuk skrip
@@ -671,6 +687,8 @@ def main():
             f.write(chair_page(c))
     with open(os.path.join(REPO, "pameran.html"), "w", encoding="utf-8") as f:
         f.write(pameran_page())
+    with open(os.path.join(REPO, "kursi-selonjor.html"), "w", encoding="utf-8") as f:
+        f.write(pindah_page())
     with open(os.path.join(REPO, "assets/js/pameran-data.js"), "w", encoding="utf-8") as f:
         f.write(data_js())
     print("selesai")

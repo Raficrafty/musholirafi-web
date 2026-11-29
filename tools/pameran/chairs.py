@@ -14,25 +14,30 @@ PRICE = {
 WASTE = 0.30      # susut potong kayu
 MARGIN = 0.20     # margin dan cadangan
 
-# ---------------------------------------------------------------- SELONJOR
-SELONJOR = dict(
-    slug="selonjor", nama="Selonjor", seri="A", gk="GK-A", urut=1,
+# ---------------------------------------------------------------- DIVANTARA
+DIVANTARA = dict(
+    slug="divantara", nama="Divantara", seri="A", gk="GK-A", urut=1,
     jenis="Kursi santai dengan dingklik",
-    judul_halaman="Kursi Selonjor",
+    judul_halaman="Kursi Divantara",
     tagline="Kursi santai untuk melambat",
     kartu="Kursi santai dari jati dan rotan. Dengan dingklik kamu selonjor, tanpa dingklik kamu duduk tegak dan berbincang.",
-    meta="Kursi Selonjor: kursi santai dari jati dan rotan dengan dingklik. Model 3D yang bisa diputar, animasi sambungan dan cara rakit, gambar kerja, material, dan RAB.",
-    model="assets/model/selonjor.json", poster="assets/img/pameran-selonjor.webp",
+    meta="Kursi Divantara: kursi santai dari jati dan rotan dengan dingklik. Model 3D yang bisa diputar, animasi sambungan dan cara rakit, gambar kerja, material, dan RAB.",
+    model="assets/model/divantara.json", poster="assets/img/pameran-divantara.webp",
     grad=("#F6C879", "#E9955A"), warna="jati dan cane",
     fakta=[("Lebar", "660", "mm", "GK"), ("Dalam", "860", "mm", "GK"), ("Tinggi", "1000", "mm", "GK"),
            ("Tinggi dudukan", "370", "mm", "GK"), ("Berat rangka", "11", "kg", "GK")],
     fakta_kartu=["660 × 860 × 1000 mm", "Rangka jati ±11 kg", "Cane dan kepar"],
     fakta_catatan="Tinggi dudukan 370 mm diukur di tepi depan bantal saat kosong. Saat diduduki turun jadi sekitar 355 mm. Sudut dudukan 8°, sandaran 26° dari tegak.",
-    arti_kata="Selonjor", arti="Duduk dengan kaki lurus ke depan.",
-    arti_lain="Konsepnya kuberi nama Divantara Yutori. Divan adalah tempat duduk percakapan dari tradisi Persia, Turki, dan Inggris. Antara berarti di antara budaya, generasi, dan ritme. Yutori adalah kata Jepang untuk ruang yang lega.",
+    arti_kata="Divantara", arti="Divan dari bahasa Persia, Turki, dan Inggris, lalu dipertemukan dengan bahasa Nusantara (Jawa).",
+    arti_lain_judul="Asal nama",
+    arti_lain=[
+        "Divantara diambil dari Divan dan tara. Keduanya punya banyak makna di berbagai bahasa. Divan kuambil dari bahasa Persia, Turki, dan Inggris, lalu kupertemukan dengan bahasa Nusantara (Jawa).",
+        "Kursi divan menempuh perjalanan dari Persia lewat Turki sampai masuk ke bahasa Inggris. Dari Kekaisaran Utsmani pula perabot bernama ottoman dibawa ke Eropa dan dinamai menurut asalnya. Pada 1956, Charles dan Ray Eames memberi kursi klub Inggris wajah modern lewat Lounge Chair dan Ottoman. Divantara melanjutkan perjalanan itu ke Nusantara, dengan kayu dan rotan sebagai bahan utama dan dingklik sebagai pengganti ottoman.",
+        "Nama lengkap konsepnya Divantara Yutori. Yutori adalah kata Jepang untuk menambahkan ruang atau jarak yang sesuai standar ergonomi masyarakat Indonesia.",
+    ],
     lede="Di zaman serba cepat, orang butuh tempat untuk melambat. Tempat itu harus bisa dipakai semua usia tanpa rasa sungkan.",
     filosofi=[
-        "Selonjor kubuat ulang dari jenis kursi lounge dan ottoman yang sudah dikenal dunia, dengan bahan dan kriya lokal. Rangkanya kayu jati, anyamannya rotan, dan semuanya dirancang supaya bisa dirawat dan diperbaiki.",
+        "Divantara kubuat ulang dari jenis kursi lounge dan ottoman yang sudah dikenal dunia, dengan bahan dan kriya lokal. Rangkanya kayu jati, anyamannya rotan, dan semuanya dirancang supaya bisa dirawat dan diperbaiki.",
         "Kursi ini punya dua suasana. Dengan dingklik, kamu selonjor dan beristirahat. Tanpa dingklik, kamu duduk tegak dan berbincang. Satu kursi yang ikut berubah mengikuti suasana ruang.",
     ],
     prinsip=[
@@ -128,9 +133,9 @@ SELONJOR = dict(
         dict(src="assets/img/pameran-gk-a02.webp", no="GK-A02", judul="Tampak samping kanan dan letak sambungan", skala="1 : 5", ket="Enam sambungan bernomor, posisi lubang baut, dan cek struktur."),
         dict(src="assets/img/pameran-gk-a04.webp", no="GK-A04", judul="Detail sambungan rangka", skala="1 : 2", ket="Potongan sambungan rangka samping beserta catatan material."),
         dict(src="assets/img/pameran-gk-a05.webp", no="GK-A05", judul="Detail sambungan bongkar-pasang dan urutan rakit", skala="1 : 2", ket="Detail baut, mur silang, dan urutan perakitan."),
-        dict(src="assets/img/pameran-gk-a07.webp", no="GK-A07", judul="Daftar komponen", skala="tanpa skala", ket="Tabel komponen Selonjor dan dingklik dengan ukuran jadi."),
+        dict(src="assets/img/pameran-gk-a07.webp", no="GK-A07", judul="Daftar komponen", skala="tanpa skala", ket="Tabel komponen Divantara dan dingklik dengan ukuran jadi."),
     ],
-    lembar_catatan="Lembar bergambar ini dari revisi 02 (13 November 2026). Nama dosen dan NIM di kop gambar sengaja ditutup.",
+    lembar_catatan="Lembar bergambar ini dari revisi 02 (13 November 2026). Nama dosen dan NIM di kop gambar sengaja ditutup. Nama kursi di kop gambar sudah disesuaikan menjadi Divantara, isi gambar lainnya tidak diubah.",
     model_catatan="Model 3D mengikuti revisi 01 (4 November 2026). Revisi 02 menyesuaikan beberapa ukuran kecil, misalnya lebar alas 50 mm (di model 47 mm).",
     komponen=[  # (kode, nama, jumlah, tebal, lebar, panjang, bahan, kind, keterangan)
         ("A1", "Alas (runner) rangka samping", 2, 30, 50, 860, "Jati", "kayu", "Sudut luar R20"),
@@ -267,7 +272,7 @@ PINARAK = dict(
              ringkas="Purus sepertiga tebal kayu dengan pasak bor-tarik",
              params=dict(post=[25, 61], rail=[35, 35], tenon=[8, 30, 30], peg=8, drawbore=1.5, offset=0),
              spek=[("Rel dudukan", "25 × 61 mm", "MD"), ("Kaki", "35 × 35 mm", "MD"), ("Tebal purus", "8 mm, sepertiga tebal rel", "HP"), ("Pasak", "Ø8 mm bor-tarik", "HP")],
-             teks=["Ilustrasi sambungan rel dudukan ke kaki memakai aturan yang sama dengan Selonjor, yaitu tebal purus sepertiga tebal kayu dan pasak bor-tarik.",
+             teks=["Ilustrasi sambungan rel dudukan ke kaki memakai aturan yang sama dengan Divantara, yaitu tebal purus sepertiga tebal kayu dan pasak bor-tarik.",
                    "Ukuran purus di sini hipotesis. Ukuran final mengikuti gambar kerja seri GK-B."]),
     ],
     anyaman=["cane8"],
@@ -404,7 +409,7 @@ SRAWUNG = dict(
              ringkas="Purus dengan pasak bor-tarik",
              params=dict(post=[45, 60], rail=[45, 45], tenon=[15, 35, 40], peg=8, drawbore=1.5, offset=0),
              spek=[("Kaki", "45 × 45 mm", "MD"), ("Rel bawah", "45 × 60 mm", "MD"), ("Tebal purus", "15 mm, sepertiga tebal rel", "HP"), ("Pasak", "Ø8 mm bor-tarik", "HP")],
-             teks=["Ilustrasi sambungan rel ke kaki dengan aturan sepertiga tebal dan pasak bor-tarik, sama seperti pada Selonjor.",
+             teks=["Ilustrasi sambungan rel ke kaki dengan aturan sepertiga tebal dan pasak bor-tarik, sama seperti pada Divantara.",
                    "Ukuran purus hipotesis. Ukuran final mengikuti gambar kerja seri GK-C."]),
     ],
     anyaman=["pitrit", "cane8"],
@@ -466,48 +471,48 @@ SRAWUNG = dict(
     ],
 )
 
-CHAIRS = [SELONJOR, PINARAK, SRAWUNG]
+CHAIRS = [DIVANTARA, PINARAK, SRAWUNG]
 BY_SLUG = {c["slug"]: c for c in CHAIRS}
 
-# ---------------------------------------------------------------- SUASANA RUANG (visualisasi AI, Gemini)
-# Semua gambar ini dibuat dengan AI mengikuti rancangan. Bukan foto kursi jadi.
+# ---------------------------------------------------------------- SUASANA RUANG
+# Gambar suasana untuk membayangkan kursi di dalam ruang. Bukan foto kursi jadi, jadi jangan menyebutnya foto.
 # Berkas: assets/img/pameran-suasana-<kunci>-m.webp (1100 px, kisi) dan -l.webp (1900 px, layar penuh).
 SUASANA = {
     "teras-tiga": dict(w=1900, h=1061, cap="Tiga kursi di teras sore",
-        alt="Visualisasi AI. Teras dengan cahaya sore. Selonjor dan dingkliknya di depan, Pinarak di belakang kanannya, dan sisi Srawung di tepi kanan. Semua dudukan berbantal lurik nila."),
+        alt="Teras dengan cahaya sore. Divantara dan dingkliknya di depan, Pinarak di belakang kanannya, dan sisi Srawung di tepi kanan. Semua dudukan berbantal lurik nila."),
     "ruang-malam": dict(w=1900, h=1061, cap="Ruang tamu, malam",
-        alt="Visualisasi AI. Ruang tamu pada malam hari dengan lampu hangat. Sofa dua dudukan di kanan, Selonjor dan dingklik di depan sekat kisi kayu, rak buku, dan tiga bingkai di dinding."),
+        alt="Ruang tamu pada malam hari dengan lampu hangat. Sofa dua dudukan di kanan, Divantara dan dingklik di depan sekat kisi kayu, rak buku, dan tiga bingkai di dinding."),
     "ruang-siang": dict(w=1900, h=1061, cap="Ruang tamu, siang",
-        alt="Visualisasi AI. Ruang tamu yang sama pada siang hari. Sofa dua dudukan berbantal biru nila, Selonjor dengan dingklik, sekat kisi kayu, dan rak buku."),
-    "teras-lengan": dict(w=1900, h=1061, cap="Teras, Selonjor dan kursi lengan",
-        alt="Visualisasi AI. Teras menghadap taman. Selonjor dengan dingklik, kursi lengan berbantal krem di sebelah kirinya, meja bundar dengan set teh, dan kendi tanah liat."),
+        alt="Ruang tamu yang sama pada siang hari. Sofa dua dudukan berbantal biru nila, Divantara dengan dingklik, sekat kisi kayu, dan rak buku."),
+    "teras-lengan": dict(w=1900, h=1061, cap="Teras, Divantara dan kursi lengan",
+        alt="Teras menghadap taman. Divantara dengan dingklik, kursi lengan berbantal krem di sebelah kirinya, meja bundar dengan set teh, dan kendi tanah liat."),
     "taman-sore": dict(w=1900, h=1061, cap="Teras taman, sore",
-        alt="Visualisasi AI. Teras kayu menghadap taman pada sore hari. Selonjor dengan dingklik di atas karpet anyaman, meja bundar dengan set teh, dan meja kayu berisi kendi di sebelah kiri."),
+        alt="Teras kayu menghadap taman pada sore hari. Divantara dengan dingklik di atas karpet anyaman, meja bundar dengan set teh, dan meja kayu berisi kendi di sebelah kiri."),
     "taman-jendela": dict(w=1900, h=1061, cap="Teras taman, jendela kisi menyala",
-        alt="Visualisasi AI. Selonjor dengan dingklik di teras. Jendela kisi kayu di belakangnya menyala hangat, di samping tanaman dalam pot beton dan kendi berisi ranting kering."),
+        alt="Divantara dengan dingklik di teras. Jendela kisi kayu di belakangnya menyala hangat, di samping tanaman dalam pot beton dan kendi berisi ranting kering."),
     "taman-terang": dict(w=1900, h=1061, cap="Teras taman, senja",
-        alt="Visualisasi AI. Suasana yang sama dengan cahaya senja yang lebih terang. Selonjor, dingklik, tanaman dalam pot beton, dan jendela kisi kayu."),
+        alt="Suasana yang sama dengan cahaya senja yang lebih terang. Divantara, dingklik, tanaman dalam pot beton, dan jendela kisi kayu."),
     "taman-siang": dict(w=1900, h=936, cap="Teras taman, siang",
-        alt="Visualisasi AI. Teras taman pada siang hari. Selonjor dengan dingklik, meja bundar dengan set teh, meja kayu dengan kendi, dan pagar kayu di belakangnya."),
+        alt="Teras taman pada siang hari. Divantara dengan dingklik, meja bundar dengan set teh, meja kayu dengan kendi, dan pagar kayu di belakangnya."),
     "pojok-siang": dict(w=1900, h=932, cap="Pojok baca, siang",
-        alt="Visualisasi AI. Pojok membaca dekat pintu kaca. Selonjor dengan dingklik, meja kecil dengan lampu dan buku, rak buku di belakang, dan tanaman dalam pot putih."),
+        alt="Pojok membaca dekat pintu kaca. Divantara dengan dingklik, meja kecil dengan lampu dan buku, rak buku di belakang, dan tanaman dalam pot putih."),
     "pojok-malam": dict(w=1900, h=1061, cap="Pojok baca, malam",
-        alt="Visualisasi AI. Pojok membaca yang sama pada malam hari. Lampu dinding dan lampu meja menyala."),
+        alt="Pojok membaca yang sama pada malam hari. Lampu dinding dan lampu meja menyala."),
 }
 SUASANA_URUT = ["teras-tiga", "ruang-malam", "ruang-siang", "teras-lengan", "taman-sore", "taman-jendela", "taman-terang", "taman-siang", "pojok-siang", "pojok-malam"]
 
 # gambar yang tampil di halaman tiap kursi (urutan = urutan tampil, yang pertama jadi gambar besar)
-SELONJOR["suasana"] = ["teras-tiga", "pojok-siang", "pojok-malam", "taman-sore", "taman-jendela", "taman-siang"]
+DIVANTARA["suasana"] = ["teras-tiga", "pojok-siang", "pojok-malam", "taman-sore", "taman-jendela", "taman-siang"]
 PINARAK["suasana"] = ["teras-tiga", "teras-lengan"]
 SRAWUNG["suasana"] = ["ruang-malam", "ruang-siang"]
-SELONJOR["suasana_lede"] = "Selonjor muncul di semua gambar suasana. Dengan dingklik ia jadi tempat istirahat di pojok baca atau teras."
-PINARAK["suasana_lede"] = "Pinarak menyambut tamu dari sisi seberang Selonjor. Di teras sore ia duduk di tengah, di antara Selonjor dan sofa."
-SRAWUNG["suasana_lede"] = "Srawung jadi tempat berkumpul di ruang tamu, dengan Selonjor di sisi lainnya."
+DIVANTARA["suasana_lede"] = "Divantara muncul di semua gambar suasana. Dengan dingklik ia jadi tempat istirahat di pojok baca atau teras."
+PINARAK["suasana_lede"] = "Pinarak menyambut tamu dari sisi seberang Divantara. Di teras sore ia duduk di tengah, di antara Divantara dan sofa."
+SRAWUNG["suasana_lede"] = "Srawung jadi tempat berkumpul di ruang tamu, dengan Divantara di sisi lainnya."
 
 # sketsa tangan (dari tugas Desain Mebel I). Kolom judul dengan NIM dan catatan dosen sudah dipotong dari gambar.
-SELONJOR["sketsa"] = dict(
-    src="assets/img/pameran-sketsa-selonjor.webp", w=1087, h=684,
-    alt="Sketsa spidol Selonjor dengan dingklik. Catatan tulisan tangan menyebut rangka kayu solid, anyaman cane rotan, anyaman kepar kulit rotan, bantal kepala geser, bantal kapuk dan sabut kelapa, baut tanam M6, dan alas felt. Di kanan ada sketsa tampak samping dengan sudut 108 derajat.",
+DIVANTARA["sketsa"] = dict(
+    src="assets/img/pameran-sketsa-divantara.webp", w=1087, h=684,
+    alt="Sketsa spidol Divantara dengan dingklik. Catatan tulisan tangan menyebut rangka kayu solid, anyaman cane rotan, anyaman kepar kulit rotan, bantal kepala geser, bantal kapuk dan sabut kelapa, baut tanam M6, dan alas felt. Di kanan ada sketsa tampak samping dengan sudut 108 derajat.",
     judul="Sketsa awal",
     cap="Sketsa spidol sebagai titik awal, dikerjakan untuk tugas Desain Mebel I. Catatan di pinggir gambar sudah menyebut bahan dan sambungan yang kemudian dirinci di gambar kerja. Ukuran final ada di bagian Gambar kerja.")
 PINARAK["sketsa"] = None
@@ -523,7 +528,7 @@ WEAVES = {
     "kepar": dict(nama="Kepar (ajiro)", label="RF",
         ringkas="Anyaman diagonal loncat dua",
         teks=["Pada anyaman kepar, tiap serat naik di atas dua serat lalu turun di bawah dua serat. Loncatannya bergeser satu serat di tiap baris, jadi muncul garis diagonal yang rapat.",
-              "Di tengah sandaran arah diagonalnya dibalik sehingga polanya membentuk panah, seperti pada gambar kerja Selonjor."],
+              "Di tengah sandaran arah diagonalnya dibalik sehingga polanya membentuk panah, seperti pada gambar kerja Divantara."],
         langkah=["Serat tegak dibentangkan", "Serat mendatar naik dua turun dua, bergeser satu serat tiap baris", "Arah diagonal dibalik di tengah menjadi panah"]),
     "pitrit": dict(nama="Pitrit", label="MD",
         ringkas="Inti rotan bulat dianyam satu-satu",
@@ -581,7 +586,7 @@ def rab_baris(c):
         baris.append(("Kain dan isi bantal", "lurik", "Kain lurik nila", round(h["lurik"], 3), "m²", P["lurik_m2"], False, "Luas permukaan bantal + 20 persen jahitan", "ES"))
     if h["kanvas"]:
         baris.append(("Kain dan isi bantal", "kanvas", "Kanvas katun", round(h["kanvas"], 3), "m²", P["kanvas_m2"], False, "Luas permukaan bantal + 20 persen jahitan", "ES"))
-    baris.append(("Kain dan isi bantal", "isi", "Isi bantal (sabut kelapa berkaret dan kapuk)", round(h["isi_m3"], 4), "m³", P["isi_m3"], False, "Isi sofa belum ditentukan, memakai hipotesis yang sama dengan Selonjor" if c["slug"] != "selonjor" else "Isi sabut 15 mm dan kapuk 25 mm", "ES"))
+    baris.append(("Kain dan isi bantal", "isi", "Isi bantal (sabut kelapa berkaret dan kapuk)", round(h["isi_m3"], 4), "m³", P["isi_m3"], False, "Isi sofa belum ditentukan, memakai hipotesis yang sama dengan Divantara" if c["slug"] != "divantara" else "Isi sabut 15 mm dan kapuk 25 mm", "ES"))
     for uraian, q, sat, key in c["perangkat"]:
         baris.append(("Perlengkapan", key + str(len(baris)), uraian, q, sat, P[key], False, "", "ES"))
     baris.append(("Perlengkapan", "felt", "Alas felt", h["felt"], "buah", P["felt"], False, "", "ES"))
