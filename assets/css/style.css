@@ -1653,20 +1653,12 @@ a.chip{text-decoration:none}
 .pm-go svg{width:30px;height:30px}
 .pm-cover:hover .pm-go{transform:scale(1.08)}
 .pm-chip{position:absolute;left:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-family:var(--font-mono);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
-.pm-steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:pm}
+.pm-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:pm}
 .pm-steps li{counter-increment:pm;display:grid;gap:8px;align-content:start;padding:18px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
 .pm-steps li::before{content:counter(pm);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--g-sky);color:var(--on-grad);font-weight:800;font-size:.9rem}
 .pm-steps b{font-family:var(--font-display);font-size:1.12rem;line-height:1.2}
 .pm-steps span{font-size:.9rem;color:var(--muted)}
-.pm-qr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:center;padding:clamp(20px,3.5vw,36px);border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
-.pm-qr-img{display:block;width:clamp(168px,26vw,232px);height:auto;aspect-ratio:1;border-radius:16px;border:1px solid var(--line)}
-.pm-qr-copy{display:grid;gap:12px;min-width:0}
-.pm-qr-copy h2{font-size:clamp(1.5rem,1.1rem + 1.4vw,2.1rem);line-height:1.1}
-.pm-qr-copy p{color:var(--muted)}
-.pm-url{display:inline-block;max-width:100%;padding:8px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-family:var(--font-mono);font-size:clamp(.6rem,2.6vw,.74rem);overflow-wrap:anywhere}
 .feature-copy h2{font-size:clamp(1.6rem,1.15rem + 1.5vw,2.3rem);line-height:1.1}
-.pm-note{margin-top:clamp(28px,4vw,44px)}
-.pm-note p{margin-top:4px;color:var(--muted)}
 .pm-back{margin-top:clamp(24px,3vw,36px)}
 .pm-block{margin-top:clamp(40px,5vw,64px)}
 .pm-block>.sec-head{margin-bottom:clamp(18px,3vw,28px)}
@@ -1675,7 +1667,5 @@ a.chip{text-decoration:none}
 @media (max-width:760px){
   .pm-card{grid-template-columns:1fr}
   .pm-card-media{min-height:0;aspect-ratio:16/10}
-  .pm-qr{grid-template-columns:1fr;justify-items:center;text-align:center}
-  .pm-qr-copy .pm-actions{justify-content:center}
 }
 @media (max-width:520px){.pm-steps{grid-template-columns:1fr}}

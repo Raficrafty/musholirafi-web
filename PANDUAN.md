@@ -142,32 +142,38 @@ Catatan:
 - Kalau skripnya diubah, klik Terapkan, Kelola deployment, ikon pensil, Versi: Versi baru, Terapkan. URL-nya tetap sama.
 
 ## 13. Pameran Semester 3 dan tur 3D AURANDA
-Tombol Semester 3 ada di halaman Karya, di bagian Pameran. Tombol itu membuka `pameran-semester-3.html`, dan dari sana tur 3D dibuka di `tur-auranda.html`. Alamat yang dibagikan ke orang: `https://musholirafi.my.id/tur-auranda.html`.
-
-Kode QR:
-- `assets/img/qr-tur-auranda.png` untuk poster, slide, dan cetak. `assets/img/qr-tur-auranda.svg` dipakai di website dan tetap tajam di ukuran berapa pun. Dua-duanya mengarah ke alamat di atas. Kalau alamat tur berubah, kode QR wajib dibuat ulang (minta Claude).
-- Saat dicetak, pakai ukuran minimal sekitar 3 × 3 cm, jangan diberi warna, dan jangan ditumpuk gambar atau tulisan. Tes dulu dengan HP sebelum dicetak banyak.
+Tombol Semester 3 ada di halaman Karya, di bagian Pameran. Tombol itu membuka `pameran-semester-3.html`, dan dari sana tombol Mulai tur 3D membuka `tur-auranda.html`. Di HP tombol itu langsung membuka tur, jadi kode QR tidak dipakai lagi (dihapus atas permintaanmu, 27 November 2026). Alamat yang dibagikan ke orang: `https://musholirafi.my.id/tur-auranda.html`. File lama `assets/img/qr-tur-auranda.png` dan `assets/img/qr-tur-auranda.svg` sudah tidak dipakai halaman mana pun, jadi boleh kamu hapus lewat GitHub.
 
 File-file tur:
-- `assets/js/tur-data.js`: isi tur. Ini yang boleh kamu edit tangan.
+- `assets/js/tur-data.js`: isi tur. Ini yang boleh kamu edit tangan. Petunjuk lengkapnya ada di komentar paling atas file itu.
 - `assets/js/tur-model.js`: bentuk denah dari model SketchUp. Dibuat otomatis, jangan diedit tangan. Kalau model SketchUp berubah, minta Claude membuatnya ulang.
 - `assets/js/tur.js` dan `assets/css/tur.css`: mesin dan tampilan tur. Tidak perlu disentuh.
-- `assets/img/tur/`: gambar render.
+- `assets/img/tur/`: gambar render. `assets/img/tur/fx/`: potongan gambar kipas angin yang dipakai untuk memutarnya.
 
-Menambah foto biasa (satu titik pandang baru):
+Menambah foto biasa (satu titik lihat baru):
 1. Siapkan gambar render selebar sekitar 2400 px dalam format .webp. Buat juga versi kecil selebar 480 px dengan nama berakhiran `-s.webp` (misal `ruang-makan-siang.webp` dan `ruang-makan-siang-s.webp`). Simpan keduanya di `assets/img/tur/`.
 2. Buka `tur-data.js`, salin satu blok di dalam `scenes`, lalu ganti `id`, `nama`, `room`, `pos` (letak kamera di denah, dalam cm), `arah` (arah pandang di tengah gambar, 0 = utara, 90 = timur), dan nama file gambar.
 3. Isi `hs` (lingkaran untuk pindah ke titik lain) dan `pins` (penanda ukuran perabot). Posisinya ditulis `[kiri, atas]` sebagai pecahan 0 sampai 1 dari gambar.
-4. Perbarui angka di `pameran-semester-3.html` (titik pandang dan gambar render) supaya sama dengan isi tur.
+4. Perbarui angka di `pameran-semester-3.html` (titik lihat, ruang, dan gambar render) supaya sama dengan isi tur.
+
+Ruang yang belum punya foto:
+- Ruang di denah yang belum punya foto tampil otomatis sebagai kartu "Foto menyusul" di daftar Ruang, jadi tur tidak kelihatan bolong. Sekarang ada delapan: Kamar 1, Kamar 2, kamar mandi umum, KM dalam Kamar 1, ruang mesin cuci, lorong depan Kamar 2, teras depan, dan garasi.
+- Begitu kamu menambah foto dengan `room` yang sama (misal `"kamar-1"` atau `"garasi"`), kartunya berubah jadi foto. Daftar kunci `room` ada di komentar `tur-data.js`.
+
+Pintu, TV, kipas, dan gerak HP:
+- Pintu: saat pindah ruang lewat pintu, daun pintunya terbuka dan isinya cahaya saja (putih, atau hangat di suasana malam), lalu kamera masuk ke dalam cahaya itu dan ruang berikutnya muncul. Ruang tujuan sengaja tidak diperlihatkan di balik pintu karena sudut ambil gambarnya berbeda. Cara menambah pintu ada di komentar `tur-data.js` (cari kata `pintu`). Titik pindah tanpa pintu memakai gerak mendekat yang halus.
+- TV dan kipas: tombolnya muncul di kanan atas hanya di ruang yang punya (sekarang Ruang keluarga, foto 1 dan 2). Cara menambah ada di komentar `tur-data.js` (cari kata `fx`). Layar TV yang menyala berisi warna bergerak buatan sendiri, bukan tayangan atau logo milik orang lain.
+- Gerak HP: tombol Gerak HP muncul otomatis di HP yang punya sensor gerak. Putar atau miringkan HP pelan-pelan untuk melihat sekeliling. Di iPhone, Safari meminta izin sensor sekali. Kalau tombolnya tidak bereaksi di Android, buka setelan situs di browser lalu izinkan sensor gerak. Gerak naik turun terbatas karena gambarnya foto datar, bukan panorama 360 derajat penuh.
+- Lampu: belum ada tombol hidup mati sendiri. Suasana lampu mengikuti tombol Siang dan Malam.
 
 Mencari posisi dengan mode edit:
-- Buka `https://musholirafi.my.id/tur-auranda.html?edit`, lalu pindah ke titik pandang yang mau diatur.
+- Buka `https://musholirafi.my.id/tur-auranda.html?edit`, lalu pindah ke titik lihat yang mau diatur.
 - Tahan tombol Alt (Option di Mac), lalu klik di gambar. Posisinya tercatat dan otomatis tersalin, tinggal ditempel di `tur-data.js`.
 - Di denah besar, Alt + klik memindahkan letak kamera. Tombol +5° dan -5° mengubah arah, kipas biru di denah mini ikut berputar. Tombol Salin blok menyalin `pos` dan `arah`.
 - Di HP, geser sampai titik yang dimaksud ada di tengah layar, lalu tekan Titik tengah.
 
 Menambah panorama 360 derajat (Street View sungguhan):
-Foto biasa hanya bisa dilihat dari satu arah. Panorama membuat pengunjung bisa memutar penuh ke segala arah, dan tombol Ukur bisa mengukur jarak langsung di gambar. Panorama dan foto biasa boleh dicampur dalam satu tur.
+Foto biasa hanya bisa dilihat dari satu arah. Panorama membuat pengunjung bisa memutar penuh ke segala arah, dan tombol Ukur bisa mengukur jarak langsung di gambar. Panorama dan foto biasa boleh dicampur dalam satu tur. Dengan panorama, Gerak HP juga bisa memutar penuh ke segala arah, seperti video 360 di YouTube.
 1. Di Enscape, pakai ekspor panorama (Export Panorama). Pilih lebar 4096 px atau lebih. Hasilnya gambar berperbandingan 2 banding 1.
 2. Ubah ke .webp lalu simpan di `assets/img/tur/pano/`. Buat juga versi kecil selebar 480 px dengan akhiran `-s` (misal `keluarga-siang.webp` dan `keluarga-siang-s.webp`). Versi kecil itu muncul di daftar Ruang. Kalau tidak ada, daftar Ruang menampilkan kotak polos.
 3. Di bagian paling bawah `tur-data.js` ada contoh blok `type: "pano"` dalam komentar. Hapus tanda komentarnya, taruh di dalam `scenes`, lalu isi `pos`, `tinggi` (tinggi kamera, dalam cm), `arah` (arah kompas yang tepat di tengah gambar panorama), dan nama file.
@@ -178,7 +184,7 @@ Foto biasa hanya bisa dilihat dari satu arah. Panorama membuat pengunjung bisa m
 Yang perlu dijaga:
 - Nama keluarga klien dan alamat rumahnya tidak ditampilkan di website. Repo ini publik, jadi jangan menuliskannya di file mana pun, termasuk komentar.
 - Layar TV di render sudah dibuat gelap supaya tidak memperlihatkan tayangan atau logo milik orang lain. Kalau render baru memperlihatkan layar TV menyala, gelapkan dulu sebelum dipakai.
-- Gambar di tur ditulis sebagai visualisasi AI dari render Enscape. Kalimatnya ada di `tur-data.js` (`catatan`) dan di `pameran-semester-3.html`. Ubah di dua tempat itu kalau cara pembuatan gambarnya berbeda.
+- Gambar di tur berasal dari render Enscape yang diolah dengan AI. Atas permintaanmu (27 November 2026) keterangan itu dihapus dari tur dan dari halaman pameran, jadi jangan ditambahkan lagi tanpa izinmu. Kalau kampus punya aturan tentang keterangan penggunaan AI, kamu sendiri yang memutuskan cara menuliskannya.
 - Tur tidak memakai cookie dan tidak menyimpan data pengunjung.
 
 ## 14. Pameran tiga kursi (Divantara, Pinarak, Srawung)

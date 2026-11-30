@@ -13,18 +13,31 @@
   --tur-line:rgba(28,26,43,.55);
   --tur-halo:rgba(255,255,255,.9);
   --tur-on-ink:#F4F0E8;
-  --tur-paper:#FFFFFF; /* alas kode QR, selalu putih supaya terbaca kamera, juga di mode gelap */
   --tur-lift:0 8px 22px rgba(20,18,30,.34);
+  /* Layar TV yang menyala: dasar gelap dan empat warna cahaya yang bergerak (dibaca script lewat getComputedStyle) */
+  --tur-tv-base:#0B1226;
+  --tur-tv-a:#3BB6F2;
+  --tur-tv-b:#7A6BEF;
+  --tur-tv-c:#33CDB0;
+  --tur-tv-d:#FF9B5E;
+  --tur-tv-glow:rgba(120,185,255,.55);
+  /* Cahaya di balik pintu: putih biasa, hangat untuk suasana malam atau lampu kuning. Ditulis sebagai angka R,G,B supaya bisa dipakai dengan transparansi. */
+  --tur-cahaya:255,255,255;
+  --tur-cahaya-2:236,239,244;
+  --tur-hangat:255,246,228;
+  --tur-hangat-2:255,214,150;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --tur-glass:rgba(30,27,42,.74);--tur-glass-2:rgba(30,27,42,.94);--tur-edge:rgba(74,68,96,.78);--tur-hover:rgba(244,240,232,.09);
     --tur-shade:rgba(0,0,0,.52);--tur-line:rgba(244,240,232,.62);--tur-halo:rgba(30,27,42,.88);--tur-lift:0 8px 22px rgba(0,0,0,.6);
+    --tur-tv-base:#070C1C;--tur-tv-glow:rgba(130,190,255,.62);
   }
 }
 :root[data-theme="dark"]{
   --tur-glass:rgba(30,27,42,.74);--tur-glass-2:rgba(30,27,42,.94);--tur-edge:rgba(74,68,96,.78);--tur-hover:rgba(244,240,232,.09);
   --tur-shade:rgba(0,0,0,.52);--tur-line:rgba(244,240,232,.62);--tur-halo:rgba(30,27,42,.88);--tur-lift:0 8px 22px rgba(0,0,0,.6);
+  --tur-tv-base:#070C1C;--tur-tv-glow:rgba(130,190,255,.62);
 }
 
 /* ---------- Dasar halaman ---------- */
@@ -49,14 +62,59 @@
 .tur[data-mode="pano"][data-measure="1"] .tur-stage{cursor:crosshair}
 .tur[data-mode="pano"][data-measure="1"] .tur-pano .tur-hs{pointer-events:none;opacity:.35}
 .tur-layer{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;transform:scale(1.06);transition:opacity .6s var(--ease),transform .8s var(--ease),visibility 0s linear .6s}
-.tur-layer.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.tur-layer.on{opacity:1;visibility:visible;transform:none;transition-delay:0s;z-index:1}
+/* Gambar lama tetap utuh sampai gambar baru menutupinya, jadi tidak ada kedipan gelap di tengah pergantian */
 .tur-layer.out{transform:scale(1.1)}
+.tur-layer.out:not(.whip){opacity:1}
 .tur-layer.quick{transition-duration:.35s,.4s,0s}
+/* Putar badan: gambar lama meluncur ke satu sisi sambil kabur, gambar baru masuk dari sisi lain */
+.tur-layer.whip{transition:opacity .45s var(--ease),transform .55s var(--ease),filter .55s var(--ease),visibility 0s linear .45s}
+.tur-layer.whip.on{transition-delay:0s}
+.tur-layer.wi-l,.tur-layer.wo-l{transform:translateX(-14%) scale(1.05);filter:blur(10px)}
+.tur-layer.wi-r,.tur-layer.wo-r{transform:translateX(14%) scale(1.05);filter:blur(10px)}
 .tur-pan{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .tur-pan>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;-webkit-user-drag:none;user-select:none}
 .tur-pan>img.thumb{filter:blur(12px);transform:scale(1.04)}
 .tur-pan>img.full{opacity:0;transition:opacity .55s var(--ease)}
 .tur-pan>img.full.on{opacity:1}
+
+/* ---------- Lapisan efek: TV, kipas, pintu ---------- */
+.tur-fx{position:absolute;inset:0;pointer-events:none}
+.tur-fx img,.tur-fxv img{max-width:none;user-select:none;-webkit-user-drag:none}
+.tur-fxv{position:absolute;left:0;top:0;width:1000px;transform-origin:0 0;transform:scale(var(--fxs,1));pointer-events:none}
+.tur-tvc{position:absolute;left:0;top:0;width:256px;height:144px;transform-origin:0 0;opacity:0;transition:opacity .55s var(--ease);pointer-events:none}
+.tur-tvc.on{opacity:1}
+.tur-tvglow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,var(--tur-tv-glow),transparent);mix-blend-mode:screen;opacity:0;transition:opacity .8s var(--ease);pointer-events:none}
+.tur-tvglow.on{opacity:.8}
+.tur-fanp,.tur-fanh{position:absolute;opacity:0;visibility:hidden;transition:opacity .4s var(--ease),visibility 0s linear .4s;pointer-events:none}
+.tur-fanp.on,.tur-fanh.on{opacity:1;visibility:visible;transition-delay:0s}
+.tur-fan{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;visibility:hidden;transition:opacity .4s var(--ease),visibility 0s linear .4s;pointer-events:none;--ft:.72s}
+.tur-fan.on{opacity:1;visibility:visible;transition-delay:0s}
+.tur-fan .rot{position:absolute;inset:0;transform-origin:50% 50%;animation:tur-spin var(--ft) linear infinite}
+.tur-fan:not(.on) .rot{animation-play-state:paused}
+.tur-fan .rot img{position:absolute;inset:0;width:100%;height:100%}
+.tur-fan .rot.g2{opacity:.16;animation-delay:calc(var(--ft) * -.9222)}
+.tur-fan .rot.g1{opacity:.34;animation-delay:calc(var(--ft) * -.9611)}
+/* Tombol bulat di atas TV dan kipas */
+.tur-fxbtn{position:absolute;z-index:3;width:52px;height:52px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto;transform:translate(-50%,-50%) scale(var(--inv,1));transform-origin:50% 50%;transition:opacity .25s}
+.tur-fxbtn .disc{position:absolute;inset:6px;display:grid;place-items:center;border-radius:50%;border:2.5px solid transparent;background:linear-gradient(var(--tur-glass-2),var(--tur-glass-2)) padding-box,var(--g-warm) border-box;box-shadow:var(--tur-lift);color:var(--ink);transition:transform .3s var(--ease),background .3s}
+.tur-fxbtn .disc .ic{width:21px;height:21px;stroke-width:2.4}
+.tur-fxbtn:hover .disc,.tur-fxbtn:focus-visible .disc{transform:scale(1.1)}
+.tur-fxbtn[aria-pressed="true"] .disc{background:var(--g-warm);color:var(--on-grad);border-color:transparent}
+.tur-fxbtn .lab{position:absolute;left:50%;top:calc(100% - 3px);transform:translate(-50%,6px);padding:6px 13px;border-radius:999px;background:var(--tur-glass-2);border:1px solid var(--tur-edge);box-shadow:var(--shadow);font-size:.76rem;font-weight:700;line-height:1.25;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease);color:var(--ink)}
+.tur-fxbtn:hover .lab,.tur-fxbtn:focus-visible .lab,.tur[data-hint="1"] .tur-fxbtn .lab{opacity:1;transform:translate(-50%,2px)}
+/* Pintu: salinan foto yang dipotong (daun pintu), dan cahaya di baliknya. Ruang tujuan sengaja tidak diperlihatkan. */
+.tur{--lc:var(--tur-cahaya);--lc2:var(--tur-cahaya-2)}
+.tur[data-cahaya="hangat"]{--lc:var(--tur-hangat);--lc2:var(--tur-hangat-2)}
+.tur-door{position:absolute;left:0;top:0;width:1000px;pointer-events:none}
+.tur-lumen{position:absolute;inset:0}
+.tur-leaf{position:absolute;left:0;top:0;width:1000px;transform-origin:0 0;will-change:transform}
+.tur-bloom{position:absolute;border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.7);background:radial-gradient(closest-side,rgba(var(--lc),.92) 0%,rgba(var(--lc),.5) 38%,rgba(var(--lc),0) 100%);mix-blend-mode:screen;pointer-events:none;will-change:transform,opacity}
+/* Tirai cahaya: membesar dari tengah pintu sampai memenuhi layar, lalu memudar saat ruang baru tampil */
+.tur-veil{position:absolute;z-index:2;border-radius:50%;pointer-events:none;opacity:0;transform-origin:50% 50%;background:radial-gradient(closest-side,rgba(var(--lc),1) 0%,rgba(var(--lc),1) 40%,rgba(var(--lc2),.96) 62%,rgba(var(--lc2),0) 100%);will-change:transform,opacity}
+.tur-veil.rev{opacity:0;transition:opacity .95s var(--ease)}
+/* Saat bergerak pindah ruang, titik dan penanda memudar supaya tidak mengganggu */
+.tur[data-trip="1"] .tur-pan .tur-hs,.tur[data-trip="1"] .tur-pan .tur-fxbtn,.tur[data-trip="1"] .tur-pan .tur-pin,.tur[data-trip="1"] .tur-edges{opacity:0;pointer-events:none;transition:opacity .2s}
 .tur-gl,.tur-pano,.tur-ms{position:absolute;inset:0;width:100%;height:100%}
 .tur-gl{display:block;pointer-events:none}
 .tur-pano{pointer-events:none;overflow:hidden}
@@ -75,7 +133,7 @@
 .tur-hs .disc{position:absolute;inset:7px;display:grid;place-items:center;border-radius:50%;border:2.5px solid transparent;background:linear-gradient(var(--tur-glass-2),var(--tur-glass-2)) padding-box,var(--g-warm) border-box;box-shadow:var(--tur-lift);color:var(--ink);transition:transform .3s var(--ease)}
 .tur-hs .disc .ic{width:24px;height:24px;stroke-width:2.4}
 .tur-hs:hover .disc,.tur-hs:focus-visible .disc{transform:scale(1.1)}
-.tur-hs .lab{position:absolute;left:50%;top:calc(100% - 2px);transform:translate(-50%,6px);max-width:230px;padding:6px 13px;border-radius:999px;background:var(--tur-glass-2);border:1px solid var(--tur-edge);box-shadow:var(--shadow);font-size:.76rem;font-weight:700;line-height:1.25;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease);color:var(--ink)}
+.tur-hs .lab{position:absolute;left:calc(50% + var(--ls,0px));top:calc(100% - 2px);transform:translate(-50%,6px);max-width:230px;padding:6px 13px;border-radius:999px;background:var(--tur-glass-2);border:1px solid var(--tur-edge);box-shadow:var(--shadow);font-size:.76rem;font-weight:700;line-height:1.25;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease);color:var(--ink)}
 .tur-hs:hover .lab,.tur-hs:focus-visible .lab,.tur[data-hint="1"] .tur-hs .lab{opacity:1;transform:translate(-50%,2px)}
 .tur-pano .tur-hs{left:0;top:0;transform:translate(var(--x,0px),var(--y,0px)) translate(-50%,-50%)}
 
@@ -104,7 +162,7 @@
 .tur-title .tur-quick{display:none;margin-top:1px;font-size:.58rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 
 /* ---------- Kanan atas: denah mini ---------- */
-.tur-tr{position:absolute;z-index:6;right:max(14px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));display:grid;gap:8px;justify-items:end;width:var(--tur-mini-w)}
+.tur-tr{position:absolute;z-index:7;right:max(14px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));display:grid;gap:8px;justify-items:end;width:var(--tur-mini-w)}
 .tur-mini{position:relative;display:block;width:100%;padding:6px;border:1px solid var(--tur-edge);border-radius:20px;background:var(--tur-glass);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:var(--shadow-lg);cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
 .tur-mini:hover{transform:translateY(-2px)}
 .tur-mini .tur-map-svg{border-radius:14px;background:var(--g-soft)}
@@ -117,14 +175,24 @@
 .tur-day .ic{width:17px;height:17px}
 .tur-day button[aria-pressed="true"]{background:var(--g-warm);color:var(--on-grad)}
 .tur-day button[data-v="malam"][aria-pressed="true"]{background:var(--g-ink);color:var(--tur-on-ink)}
+/* Tombol TV, kipas, dan gerak HP. Label selalu terlihat supaya jelas fungsinya. */
+.tur-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:100%}
+.tur-tools button{display:inline-flex;align-items:center;gap:7px;height:38px;margin:0;padding:0 14px 0 11px;border:1px solid var(--tur-edge);border-radius:999px;background:var(--tur-glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow);color:var(--ink);font-size:.78rem;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;transition:background-color .25s,border-color .25s,transform .25s var(--ease)}
+.tur-tools button:hover{transform:translateY(-1px);border-color:var(--ink)}
+.tur-tools button:active{transform:scale(.95)}
+.tur-tools button .ic{width:18px;height:18px}
+.tur-tools button[aria-pressed="true"]{background:var(--g-warm);border-color:transparent;color:var(--on-grad)}
+@keyframes tur-tilt{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
+.tur-tools #t-fan[aria-pressed="true"] .ic{animation:tur-spin 1.1s linear infinite}
+.tur-tools #t-gyro[aria-pressed="true"] .ic{animation:tur-tilt 2.2s ease-in-out infinite}
 
 /* ---------- Penunjuk tepi untuk titik pindah yang belum terlihat ---------- */
 .tur-edges{position:absolute;inset:0;z-index:6;pointer-events:none}
-.tur-edge{position:absolute;display:inline-flex;align-items:center;gap:2px;max-width:min(46vw,190px);height:44px;margin:0;border:1px solid var(--tur-edge);background:var(--tur-glass-2);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:.74rem;font-weight:700;color:var(--ink);cursor:pointer;pointer-events:auto;transform:translateY(-50%);animation:tur-fade .3s var(--ease)}
+.tur-edge{position:absolute;display:inline-flex;align-items:center;gap:2px;max-width:min(54vw,238px);height:44px;margin:0;border:1px solid var(--tur-edge);background:var(--tur-glass-2);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:.74rem;font-weight:700;color:var(--ink);cursor:pointer;pointer-events:auto;transform:translateY(-50%);animation:tur-fade .3s var(--ease)}
 .tur-edge.l{left:var(--tur-edge-l,0px);padding:0 16px 0 8px;border-left-width:0;border-radius:0 999px 999px 0}
 .tur-edge.r{right:0;padding:0 8px 0 16px;border-right-width:0;border-radius:999px 0 0 999px;flex-direction:row-reverse}
 .tur-edges[data-off="1"] .tur-edge.l{border-left-width:1px;border-radius:999px;padding-left:10px}
-.tur-edge span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tur-edge span{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;line-height:1.2;text-align:left}
 .tur-edge[hidden]{display:none}
 .tur-edge:hover{border-color:var(--ink)}
 @keyframes tur-fade{from{opacity:0}to{opacity:1}}
@@ -165,7 +233,6 @@
 .tur-link{display:inline-flex;align-items:center;gap:8px;justify-self:start;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);font-size:.82rem;font-weight:700;transition:border-color .2s}
 .tur-link:hover{border-color:var(--ink)}
 .tur-link .ic{width:17px;height:17px}
-.tur-i-note{font-size:.72rem;color:var(--muted);line-height:1.5;padding-top:10px;border-top:1px dashed var(--line-strong)}
 
 /* ---------- Daftar ruang ---------- */
 .tur-strip{position:absolute;z-index:7;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 76px);display:flex;justify-content:center;padding:0 12px;pointer-events:none}
@@ -178,6 +245,11 @@
 .tur-st .b .ic{width:10px;height:10px}
 .tur-st .t{font-size:.76rem;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:0 2px}
 .tur-st[aria-current="true"]{background:linear-gradient(var(--tur-glass-2),var(--tur-glass-2)) padding-box,var(--g-warm) border-box}
+/* Kartu ruang yang fotonya menyusul */
+.tur-st.soon .ph{display:grid;place-items:center;border:1.5px dashed var(--line-strong);background:repeating-linear-gradient(135deg,transparent 0 9px,var(--tur-hover) 9px 10px),var(--g-soft)}
+.tur-st.soon .ph .ic{width:26px;height:26px;color:var(--muted)}
+.tur-st.soon .b{background:var(--tur-glass-2);color:var(--ink);border:1px solid var(--tur-edge)}
+.tur-st.soon .t{color:var(--muted)}
 
 /* ---------- Bilah bawah ---------- */
 .tur-bar{position:absolute;z-index:8;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:6px;border-radius:999px;background:var(--tur-glass);border:1px solid var(--tur-edge);box-shadow:var(--shadow-lg);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);max-width:calc(100vw - 20px)}
@@ -213,11 +285,7 @@
 .tur-x:hover{border-color:var(--ink)}
 .tur-help-list{list-style:none;display:grid;gap:10px;font-size:.9rem;line-height:1.55;color:var(--muted)}
 .tur-help-list b{color:var(--ink)}
-.tur-help-note{font-size:.76rem;color:var(--muted);padding-top:12px;border-top:1px dashed var(--line-strong)}
-.tur-share-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
-.tur-qr{margin:0;display:grid;gap:8px;justify-items:center;text-align:center}
-.tur-qr img{width:176px;height:176px;border-radius:16px;border:1px solid var(--line);padding:8px;background:var(--tur-paper)}
-.tur-qr figcaption{font-size:.74rem;color:var(--muted);max-width:176px;line-height:1.4}
+.tur-share-body{display:grid;gap:14px}
 .tur-share-act{display:grid;gap:12px;min-width:0}
 .tur-url input{width:100%;min-width:0;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface-2);font-family:var(--font-mono);font-size:clamp(.55rem,2.7vw,.7rem);text-overflow:ellipsis;color:var(--ink)}
 .tur-row{display:flex;flex-wrap:wrap;gap:8px}
@@ -250,6 +318,7 @@
 .tur-sel p{font-size:.84rem;color:var(--muted);line-height:1.55}
 .tur-sel .tur-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tur-sel .btn{justify-self:start}
+.tur-sel .tur-soon-note{padding:10px 12px;border-radius:12px;border:1px dashed var(--line-strong);background:var(--surface);font-size:.82rem;line-height:1.5}
 .tur-res{display:grid;gap:4px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--g-soft)}
 .tur-res b{font-family:var(--font-mono);font-size:1.7rem;font-weight:500;line-height:1.1;letter-spacing:-.02em}
 .tur-res span{font-family:var(--font-mono);font-size:.72rem;color:var(--muted)}
@@ -347,8 +416,6 @@
   .tur-more[data-open="1"] .tur-more-menu{display:grid;gap:2px;animation:tur-rise .3s var(--ease)}
   .tur-more-menu .tur-btn{flex-direction:row;justify-content:flex-start;width:100%;height:46px;padding:0 14px;font-family:var(--font-body);font-size:.9rem;font-weight:700;letter-spacing:0;text-transform:none}
   .tur-st{width:136px}
-  .tur-share-body{grid-template-columns:1fr;justify-items:center}
-  .tur-share-act{width:100%}
   .tur-mapd{width:100vw;height:100dvh;border-radius:0}
   .tur-mapd-head{padding:10px 12px}
   .tur-mapd-head h2{font-size:1.1rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

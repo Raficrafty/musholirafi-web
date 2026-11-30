@@ -4,8 +4,8 @@
    File ini hanya mesinnya. Urutan bagian:
    1. Alat bantu dan indeks data     5. Panorama 360 (WebGL) dan ukur di panorama
    2. Gambar denah (mini dan besar)  6. Kartu keterangan, daftar ruang, dialog
-   3. Penampil foto                  7. Denah besar: geser, zoom, pilih, ukur jarak
-   4. Pindah ruang dan kendali       8. Mode edit (?edit) dan start
+   3. Penampil foto, TV, dan kipas   7. Denah besar: geser, zoom, pilih, ukur jarak
+   4. Pindah ruang, pintu, gerak HP  8. Mode edit (?edit) dan start
    ========================================================= */
 (function () {
   "use strict";
@@ -69,8 +69,8 @@
   const roomInfo = D.rooms || {};
   const mRooms = {};
   MODEL.rooms.forEach((r) => { mRooms[r.id] = r; });
-  const NO_CEIL = { "ruang-tamu-luar": 1, "teras-depan": 1, "garasi": 1 };
-  const TONE = { "ruang-tamu-luar": "out", "teras-depan": "out", "garasi": "out", "km-umum": "wet", "km-dalam-k1": "wet", "m-cuci": "wet", "dapur-2": "wet" };
+  const NO_CEIL = { "ruang-tamu-luar": 1, "teras-depan": 1, "garasi": 1, "halaman-depan": 1 };
+  const TONE = { "ruang-tamu-luar": "out", "teras-depan": "out", "garasi": "out", "halaman-depan": "out", "km-umum": "wet", "km-dalam-k1": "wet", "m-cuci": "wet", "dapur-2": "wet" };
   const toneOf = (id) => TONE[id] || "dry";
 
   /* Posisi di gambar bisa berupa larik, atau objek per suasana (siang, malam) */
@@ -121,8 +121,13 @@
   function itemSize(it) {
     return thou(Math.abs(it.x1 - it.x0)) + " × " + thou(Math.abs(it.y1 - it.y0)) + " × " + thou(it.z1 - it.z0) + " cm";
   }
-  function fmtFFL(v) { return v === 0 ? "±0,00 m" : (v < 0 ? "−" : "+") + nf(Math.abs(v), 2) + " m"; }
-  const OPKIND = { d: "Pintu", w: "Jendela", g: "Celah tanpa daun", t: "Gerbang" };
+  /* Tinggi lantai dibandingkan lantai rumah (v dalam meter, 0 berarti rata) */
+  function fmtFFL(v) {
+    const cm = Math.round(Math.abs(v) * 100);
+    if (!cm) return "Rata dengan lantai rumah";
+    return cm + " cm " + (v < 0 ? "lebih rendah" : "lebih tinggi") + " dari lantai rumah";
+  }
+  const OPKIND = { d: "Pintu", w: "Jendela", g: "Lubang pintu tanpa daun", t: "Gerbang" };
 
   /* Elemen halaman */
   const el = {
@@ -130,11 +135,12 @@
     load: g("tur-load"), where: g("tur-where"), quick: g("tur-quick"), title: $q(".tur-title"),
     mini: g("tur-mini"), miniSvg: g("tur-mini-svg"), head: g("tur-head"), day: g("tur-day"), read: g("tur-read"),
     info: g("tur-info"), handle: g("tur-handle"), iKick: g("tur-i-kick"), iTitle: g("tur-i-title"), iType: g("tur-i-type"),
-    iFacts: g("tur-i-facts"), iText: g("tur-i-text"), iLists: g("tur-i-lists"), iMap: g("tur-i-map"), iNote: g("tur-i-note"),
+    iFacts: g("tur-i-facts"), iText: g("tur-i-text"), iLists: g("tur-i-lists"), iMap: g("tur-i-map"),
     strip: g("tur-strip"), stripList: g("tur-strip-list"), more: g("tur-more"), toast: g("tur-toast"), live: g("tur-live"),
     intro: g("tur-intro"), start: g("tur-start"), mapd: g("tur-mapd"), mapView: g("tur-mapd-view"), mapSvg: g("tur-map-svg"), mapSide: g("tur-mapd-side"),
-    help: g("tur-help"), helpNote: g("tur-help-note"), share: g("tur-share"), url: g("tur-url"), qrImg: g("tur-qr-img"), here: g("tur-here"),
+    help: g("tur-help"), share: g("tur-share"), url: g("tur-url"), here: g("tur-here"),
     copy: g("tur-copy"), native: g("tur-native"),
+    tr: $q(".tur-tr"), tools: g("tur-tools"), tTv: g("t-tv"), tFan: g("t-fan"), tGyro: g("t-gyro"),
     bPrev: g("b-prev"), bNext: g("b-next"), bRoom: g("b-room"), bMap: g("b-map"), bMeasure: g("b-measure"), bInfo: g("b-info"),
     bShare: g("b-share"), bHelp: g("b-help"), bFull: g("b-full"), bMore: g("b-more")
   };
@@ -147,7 +153,8 @@
     view: { u: .5, v: .5, z: 1 },
     cam: { yaw: 0, pitch: 0, fov: 76 },
     pins: false, measure: false, infoOpen: true, mapOpen: false,
-    seen: {}, hintT: 0, pinsHint: false
+    seen: {}, hintT: 0, pinsHint: false,
+    busy: false, trip: null
   };
 
   /* ---------------------------------------------------------
@@ -308,7 +315,12 @@
      --------------------------------------------------------- */
   st.pref = "siang";
   const ZMAX = 3.6;
-  const HS_MAXV = .85; /* titik pindah tidak diletakkan lebih rendah dari ini, supaya tidak tertutup bilah tombol di HP */
+  /* Titik pindah tidak diletakkan lebih rendah dari batas ini (pecahan tinggi gambar), supaya tidak tertutup bilah tombol di bawah.
+     Batasnya dihitung dari ukuran layar: bilah, jarak tepi, dan setengah lingkaran titik sekitar 126 px dari dasar layar. */
+  function hsMax(L) {
+    const bh = L && L.bh ? L.bh : st.vh || 800;
+    return clamp(.5 + ((st.vh || 800) / 2 - 126) / bh, .45, .88);
+  }
   const layers = [mkLayer(el.la), mkLayer(el.lb)];
   function mkLayer(node) { return { node: node, pan: null, thumb: null, full: null, bw: 0, bh: 0, ar: 0, scene: null, variant: "", timer: 0 }; }
 
@@ -319,17 +331,30 @@
     L.bw = bw; L.bh = bh;
     L.pan.style.width = bw.toFixed(1) + "px";
     L.pan.style.height = bh.toFixed(1) + "px";
+    /* Lapisan efek (TV, kipas, pintu) memakai ruang gambar 1000 px lebar, lalu diskalakan ke ukuran foto */
+    L.pan.style.setProperty("--fxs", (bw / 1000).toFixed(5));
+    if (L.fxv) L.fxv.style.height = (1000 / ar).toFixed(2) + "px";
+    placeHs(L);
+  }
+  function placeHs(L) {
+    if (!L.pan) return;
+    const mx = hsMax(L);
+    $$q(".tur-hs", L.pan).forEach((b) => { b.style.top = (Math.min(+b.dataset.v, mx) * 100).toFixed(2) + "%"; });
+    (L.hsl || []).forEach((x) => { x.v = Math.min(x.v0, mx); });
   }
 
-  function mkHotspot(h, p, pano) {
+  function mkHotspot(h, p, pano, variant) {
     const b = H("button", "tur-hs");
     b.type = "button";
-    if (!pano) { b.style.left = (p[0] * 100).toFixed(2) + "%"; b.style.top = (Math.min(p[1], HS_MAXV) * 100).toFixed(2) + "%"; }
+    if (!pano) { b.style.left = (p[0] * 100).toFixed(2) + "%"; b.style.top = (Math.min(p[1], hsMax(st.front)) * 100).toFixed(2) + "%"; b.dataset.v = p[1]; }
     b.dataset.ke = h.ke;
     b.setAttribute("aria-label", h.t || "Pindah ruang");
     b.innerHTML = '<span class="ring"></span><span class="disc"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></span><span class="lab"></span>';
     b.querySelector(".lab").textContent = h.t || "";
-    b.addEventListener("click", (e) => { e.stopPropagation(); go(h.ke); });
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (pano) go(h.ke); else travel(h, [p[0], Math.min(p[1], hsMax(st.front))], variant);
+    });
     return b;
   }
   function mkPin(pin, p, i) {
@@ -355,20 +380,24 @@
   function buildLayer(L, s, variant) {
     clearTimeout(L.timer);
     L.node.textContent = "";
+    L.fx = null; L.fxv = null;
     const f = fileInfo(s, variant);
+    L.ar = f.ar; L.scene = s; L.variant = variant;
     const pan = H("div", "tur-pan", L.node);
     const th = H("img", "thumb", pan), full = H("img", "full", pan);
     th.alt = ""; th.decoding = "async"; th.draggable = false;
     full.alt = s.nama + (variant === "malam" ? ", suasana malam" : "") + ". " + (s.cat || ""); full.decoding = "async"; full.draggable = false;
+    L.pan = pan; L.thumb = th; L.full = full;
+    buildFx(L, s, variant);
     L.hsl = [];
     (s.hs || []).forEach((h) => {
       const p = pAt(h.p, variant);
       if (!p || !byId[h.ke]) return;
-      pan.appendChild(mkHotspot(h, p, false));
-      L.hsl.push({ ke: h.ke, t: h.t || "Pindah ruang", u: p[0], v: Math.min(p[1], HS_MAXV) });
+      const node = mkHotspot(h, p, false, variant);
+      pan.appendChild(node);
+      L.hsl.push({ ke: h.ke, t: h.t || "Pindah ruang", u: p[0], v: Math.min(p[1], hsMax(L)), v0: p[1], node: node, ls: 0 });
     });
     (s.pins || []).forEach((pin, i) => { const p = pAt(pin.p, variant); if (p) pan.appendChild(mkPin(pin, p, i)); });
-    L.pan = pan; L.thumb = th; L.full = full; L.ar = f.ar; L.scene = s; L.variant = variant;
     return f;
   }
 
@@ -411,23 +440,35 @@
     const leavingPano = root.dataset.mode === "pano";
     const sameView = o.keepView && prev && prev.scene === s && Math.abs(prev.ar - back.ar) < .02;
     setMode("photo");
-    if (!sameView) { st.view.u = .5; st.view.v = .5; st.view.z = 1; }
+    cancelTween();
+    if (!sameView) { st.view.u = .5; st.view.v = .5; st.view.z = Gyro.on ? Gyro.zoom : 1; }
     st.front = back; st.scene = s; st.variant = variant;
-    back.node.classList.remove("out");
-    back.node.classList.toggle("quick", !!o.quick || leavingPano);
+    /* Pindah dengan memutar badan (whip): gambar lama meluncur ke satu sisi, gambar baru masuk dari sisi lain */
+    const whip = o.whip && prev && prev !== back && !leavingPano ? o.whip : "";
+    back.node.classList.remove("out", "whip", "wi-l", "wi-r", "wo-l", "wo-r");
+    back.node.classList.toggle("quick", (!!o.quick || leavingPano) && !whip);
+    if (whip) back.node.classList.add("whip", "wi-" + whip);
     back.node.removeAttribute("aria-hidden"); back.node.inert = false;
     applyPhoto();
     void back.node.offsetWidth;
+    if (whip) back.node.classList.remove("wi-" + whip);
     back.node.classList.add("on");
-    if (prev && prev !== back) retire(prev);
+    if (prev && prev !== back) retire(prev, whip ? (whip === "l" ? "r" : "l") : "");
+    if (whip) setTimeout(() => back.node.classList.remove("whip"), 800);
     if (leavingPano) Pano.leave();
+    endTrip();
     afterScene(s, variant, o);
   }
-  function retire(L) {
-    L.node.classList.remove("on"); L.node.classList.add("out");
+  function retire(L, wo) {
+    L.node.classList.remove("on");
+    if (wo) L.node.classList.add("whip", "wo-" + wo);
+    L.node.classList.add("out");
     L.node.setAttribute("aria-hidden", "true"); L.node.inert = true;
     clearTimeout(L.timer);
-    L.timer = setTimeout(() => { L.node.classList.remove("out"); L.node.textContent = ""; L.pan = null; L.scene = null; }, 1000);
+    L.timer = setTimeout(() => {
+      L.node.classList.remove("out", "whip", "wo-l", "wo-r");
+      L.node.textContent = ""; L.pan = null; L.scene = null; L.fx = null; L.fxv = null;
+    }, 1000);
   }
 
   function metrics() {
@@ -474,16 +515,24 @@
         const x = st.vw / 2 + (h.u - st.view.u) * m.dw, y = st.vh / 2 + (h.v - st.view.v) * m.dh;
         if (x < mg) side.l.push({ h: h, d: mg - x, y: y });
         else if (x > st.vw - mg) side.r.push({ h: h, d: x - (st.vw - mg), y: y });
+        /* Label di dekat tepi layar digeser ke dalam supaya tidak terpotong */
+        const half = Math.min(230, h.t.length * 7 + 28) / 2 + 8;
+        let ls = 0;
+        if (x - half < 0) ls = half - x; else if (x + half > st.vw) ls = st.vw - x - half;
+        ls = Math.round(clamp(ls, -half, half));
+        if (h.node && ls !== h.ls) { h.ls = ls; h.node.style.setProperty("--ls", ls + "px"); }
       });
     }
     const lo = st.vh * .3, hi = st.vh * .68;
+    /* Kolom kanan atas (denah, siang malam, tombol TV dan Gerak HP) tidak boleh tertutup penunjuk tepi kanan */
+    const trr = el.tr.getBoundingClientRect(), trLow = trr.height ? trr.bottom + 8 + 22 : 0;
     ["l", "r"].forEach((k, n) => {
       const arr = side[k].sort((a, b) => a.d - b.d).slice(0, 2).sort((a, b) => a.y - b.y);
       let prev = -1e9;
       for (let i = 0; i < 2; i++) {
         const b = edges.list[n * 2 + i], it = arr[i];
         if (!it) { if (!b.hidden) b.hidden = true; continue; }
-        const top = Math.max(clamp(it.y, lo, hi), prev + 54);
+        const top = Math.max(clamp(it.y, lo, hi), prev + 54, k === "r" ? trLow : 0);
         prev = top;
         if (b._h !== it.h) { b._h = it.h; b.lastChild.textContent = it.h.t; }
         b.style.top = top.toFixed(0) + "px";
@@ -493,6 +542,8 @@
     if (!isNarrow() && st.infoOpen) { edges.box.style.setProperty("--tur-edge-l", (el.info.getBoundingClientRect().right + 8).toFixed(0) + "px"); edges.box.dataset.off = "1"; }
     else { edges.box.style.removeProperty("--tur-edge-l"); edges.box.dataset.off = "0"; }
   }
+  /* Tinggi kolom kanan atas berubah kalau tombol TV, kipas, atau siang malam muncul atau hilang. Posisi penunjuk tepi ikut dihitung ulang. */
+  if (window.ResizeObserver) new ResizeObserver(() => edgeUpdate()).observe(el.tr);
   function lookPhoto(dx, dy) {
     const m = metrics();
     if (!m) return;
@@ -513,7 +564,7 @@
   /* Gerak halus untuk pindah fokus (tombol zoom, ketuk dua kali, pilih penanda) */
   let tween = 0;
   function cancelTween() { if (tween) { cancelAnimationFrame(tween); tween = 0; } }
-  function animate(from, to, ms, apply) {
+  function animate(from, to, ms, apply, done) {
     cancelTween();
     const t0 = performance.now();
     const step = (now) => {
@@ -522,11 +573,12 @@
       for (const k in to) cur[k] = from[k] + (to[k] - from[k]) * e;
       apply(cur);
       tween = t < 1 ? requestAnimationFrame(step) : 0;
+      if (t >= 1 && done) done();
     };
     tween = requestAnimationFrame(step);
   }
-  function animatePhoto(to, ms) {
-    animate({ u: st.view.u, v: st.view.v, z: st.view.z }, to, ms, (c) => { st.view.u = c.u; st.view.v = c.v; st.view.z = c.z; applyPhoto(); });
+  function animatePhoto(to, ms, done) {
+    animate({ u: st.view.u, v: st.view.v, z: st.view.z }, to, ms, (c) => { st.view.u = c.u; st.view.v = c.v; st.view.z = c.z; applyPhoto(); }, done);
   }
 
   /* ---------------------------------------------------------
@@ -582,7 +634,8 @@
     let h = location.hash.slice(1);
     if (!h) return null;
     try { h = decodeURIComponent(h); } catch (e) { return null; }
-    const parts = h.split("/"), s = byId[parts[0]];
+    /* Alamat lama tetap terbuka: D.alias memetakan id lama ke id baru (misal deck menjadi teras-kayu) */
+    const parts = h.split("/"), al = D.alias && Object.prototype.hasOwnProperty.call(D.alias, parts[0]) ? D.alias[parts[0]] : parts[0], s = byId[al];
     return s ? { s: s, v: parts[1] === "malam" || parts[1] === "siang" ? parts[1] : null } : null;
   }
   const preloaded = {};
@@ -615,11 +668,12 @@
     const R = roomInfo[s.room] || {};
     const pl = R.plafon || (NO_CEIL[s.room] ? "" : "3,00 m");
     const quick = [], pm1 = /(\d+,\d+)\s*m/.exec(pl || "");
-    if (pm1) quick.push((/^kanopi/i.test(pl) ? "Kanopi " : "Plafon ") + pm1[1] + " m");
+    if (pm1) quick.push((/^atap/i.test(pl) ? "Atap " : "Plafon ") + pm1[1] + " m");
     if (M) quick.push(nf(M.area, 2) + " m²");
     el.quick.textContent = quick.join(" · ");
     renderInfo(s);
     updateDay(s);
+    updateTools(s);
     maps.mini.setCurrent(s.id);
     if (maps.full) { maps.full.setCurrent(s.id); mapSceneChanged(); }
     hudDirty();
@@ -642,6 +696,496 @@
   }
   function $$q(sel, r) { return Array.prototype.slice.call((r || document).querySelectorAll(sel)); }
 
+  /* ---------------------------------------------------------
+     4b. Efek di atas foto: TV dan kipas yang bisa dinyalakan, pintu yang terbuka, dan perspektif
+     Semua efek ada di "ruang gambar" selebar 1000 px (tinggi 1000 dibagi rasio) di dalam .tur-pan.
+     Ruang itu diskalakan ke ukuran foto lewat --fxs, jadi posisi dari tur-data.js (pecahan 0 sampai 1) cukup dikali 1000.
+     Bidang miring (layar TV, daun pintu, bidang kipas) digambar dengan transformasi perspektif (matrix3d).
+     --------------------------------------------------------- */
+  const FX = { tv: false, kipas: false };
+  const FXTXT = { tv: ["Nyalakan TV", "Matikan TV"], kipas: ["Nyalakan kipas", "Matikan kipas"] };
+
+  /* Matriks 3 × 3 (larik 9 angka, urut baris) untuk perspektif */
+  const m3 = {
+    mul(A, B) {
+      const r = [];
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r.push(A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j]);
+      return r;
+    },
+    inv(M) {
+      const a = M[0], b = M[1], c = M[2], d = M[3], e = M[4], f = M[5], g2 = M[6], h2 = M[7], i = M[8];
+      const A = e * i - f * h2, B = -(d * i - f * g2), C = d * h2 - e * g2;
+      const det = a * A + b * B + c * C;
+      if (Math.abs(det) < 1e-14) return null;
+      const k = 1 / det;
+      return [A * k, -(b * i - c * h2) * k, (b * f - c * e) * k, B * k, (a * i - c * g2) * k, -(a * f - c * d) * k, C * k, -(a * h2 - b * g2) * k, (a * e - b * d) * k];
+    },
+    app(M, x, y) {
+      const w = M[6] * x + M[7] * y + M[8];
+      return [(M[0] * x + M[1] * y + M[2]) / w, (M[3] * x + M[4] * y + M[5]) / w];
+    },
+    /* Kotak satuan (0,0 kiri atas, 1,0 kanan atas, 1,1 kanan bawah, 0,1 kiri bawah) ke segi empat q. Rumus Heckbert. */
+    quad(q) {
+      const x0 = q[0][0], y0 = q[0][1], x1 = q[1][0], y1 = q[1][1], x2 = q[2][0], y2 = q[2][1], x3 = q[3][0], y3 = q[3][1];
+      const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+      if (Math.abs(dx3) < 1e-9 && Math.abs(dy3) < 1e-9) return [x1 - x0, x3 - x0, x0, y1 - y0, y3 - y0, y0, 0, 0, 1];
+      const den = dx1 * dy2 - dx2 * dy1;
+      if (Math.abs(den) < 1e-12) return null;
+      const gg = (dx3 * dy2 - dx2 * dy3) / den, hh = (dx1 * dy3 - dx3 * dy1) / den;
+      return [x1 - x0 + gg * x1, x3 - x0 + hh * x3, x0, y1 - y0 + gg * y1, y3 - y0 + hh * y3, y0, gg, hh, 1];
+    },
+    /* Ke teks CSS matrix3d (kolom demi kolom) */
+    css(M) {
+      const n = M[8] || 1, v = M.map((x) => x / n);
+      return "matrix3d(" + [v[0], v[3], 0, v[6], v[1], v[4], 0, v[7], 0, 0, 1, 0, v[2], v[5], 0, 1].map((x) => +x.toPrecision(10)).join(",") + ")";
+    }
+  };
+  const quadV = (q, ar) => q.map((p) => [p[0] * 1000, p[1] * 1000 / ar]);
+  const polyCss = (pts) => "polygon(" + pts.map((p) => p[0].toFixed(2) + "px " + p[1].toFixed(2) + "px").join(",") + ")";
+
+  function hexRGB(t) {
+    let s = String(t || "").trim().replace("#", "");
+    if (s.length === 3) s = s.replace(/(.)/g, "$1$1");
+    const n = parseInt(s, 16);
+    return s.length === 6 && !isNaN(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [255, 255, 255];
+  }
+
+  /* TV: kanvas kecil berisi cahaya bergerak, ditempel ke layar TV lewat perspektif, ditambah cahaya lembut di sekitarnya */
+  function mkTv(L, spec, variant, glow, fxv) {
+    const q = pAt(spec.q, variant);
+    if (!q || q.length !== 4) return null;
+    const ar = L.ar || 16 / 9, Hq = m3.quad(quadV(q, ar));
+    if (!Hq) return null;
+    const cv = H("canvas", "tur-tvc", fxv);
+    cv.width = 256; cv.height = 144; cv.setAttribute("aria-hidden", "true");
+    cv.style.transform = m3.css(m3.mul(Hq, [1 / 256, 0, 0, 0, 1 / 144, 0, 0, 0, 1]));
+    const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]);
+    const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    const gw = (x1 - x0) * 2.6, gh = (y1 - y0) * 2.8, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    glow.style.left = ((cx - gw / 2) * 100).toFixed(2) + "%"; glow.style.top = ((cy - gh / 2) * 100).toFixed(2) + "%";
+    glow.style.width = (gw * 100).toFixed(2) + "%"; glow.style.height = (gh * 100).toFixed(2) + "%";
+    const ctx = cv.getContext("2d");
+    const cs = getComputedStyle(root);
+    const pal = ["--tur-tv-base", "--tur-tv-a", "--tur-tv-b", "--tur-tv-c", "--tur-tv-d"].map((n) => hexRGB(cs.getPropertyValue(n)));
+    const rgba = (c, a) => "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
+    const blobs = [
+      { c: 1, fx: .55, fy: .43, fr: .31, px: 0, py: 1.3, pr: .5 }, { c: 2, fx: .37, fy: .61, fr: .43, px: 2.1, py: .2, pr: 1.7 },
+      { c: 3, fx: .71, fy: .29, fr: .27, px: 4, py: 2.6, pr: 3.1 }, { c: 4, fx: .23, fy: .47, fr: .37, px: 5.2, py: 4.4, pr: .9 },
+      { c: 1, fx: .47, fy: .73, fr: .5, px: 1.1, py: 3.3, pr: 2.4 }
+    ];
+    function draw(t) {
+      const W = cv.width, Hh = cv.height;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = rgba(pal[0], 1); ctx.fillRect(0, 0, W, Hh);
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < blobs.length; i++) {
+        const b = blobs[i];
+        const x = W * (.5 + .42 * Math.sin(t * b.fx + b.px)), y = Hh * (.5 + .4 * Math.sin(t * b.fy + b.py));
+        const r = Hh * (.8 + .3 * Math.sin(t * b.fr + b.pr));
+        const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, rgba(pal[b.c], .62)); gr.addColorStop(1, rgba(pal[b.c], 0));
+        ctx.fillStyle = gr; ctx.fillRect(0, 0, W, Hh);
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+    draw(0);
+    return { cv: cv, glow: glow, draw: draw };
+  }
+
+  /* Kipas plafon: tambalan latar menutup baling asli, tiga baling hasil salinan berputar di bidang miring (dengan dua bayangan di belakangnya), poros dan batang tetap di atas */
+  function mkFan(spec, patch, fxv, hub) {
+    if (!spec.ref || !spec.tambal || !spec.poros || !spec.baling || !spec.baling.h) return null;
+    const ref = spec.ref, base = D.base || "";
+    const pc = (v, tot) => (v / tot * 100).toFixed(3) + "%";
+    const place = (im, r) => { im.style.left = pc(r.x, ref[0]); im.style.top = pc(r.y, ref[1]); im.style.width = pc(r.w, ref[0]); im.style.height = pc(r.h, ref[1]); };
+    patch.alt = ""; patch.src = base + spec.tambal.f; place(patch, spec.tambal);
+    hub.alt = ""; hub.src = base + spec.poros.f; place(hub, spec.poros);
+    const wrap = H("div", "tur-fan", fxv), S0 = spec.baling.ukuran || 520;
+    wrap.style.width = S0 + "px"; wrap.style.height = S0 + "px";
+    wrap.style.transform = m3.css(spec.baling.h);
+    [2, 1, 0].forEach((k) => {
+      const r = H("div", "rot g" + k, wrap), im = H("img", "", r);
+      im.alt = ""; im.src = base + spec.baling.f; im.draggable = false;
+    });
+    return { wrap: wrap, patch: patch, hub: hub };
+  }
+
+  function mkFxBtn(kind, p, host) {
+    const b = H("button", "tur-fxbtn", host);
+    b.type = "button"; b.dataset.fx = kind;
+    b.style.left = (p[0] * 100).toFixed(2) + "%"; b.style.top = (p[1] * 100).toFixed(2) + "%";
+    b.innerHTML = '<span class="disc"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg></span><span class="lab"></span>';
+    b.addEventListener("click", (e) => { e.stopPropagation(); setFx(kind, !FX[kind]); });
+    return b;
+  }
+
+  /* Dipanggil buildLayer. Selalu membuat lapisan efek (juga untuk foto tanpa TV atau kipas), karena pintu memakainya. */
+  function buildFx(L, s, variant) {
+    const fx = s.fx || {}, host = H("div", "tur-fx", L.pan);
+    const glow = fx.tv ? H("div", "tur-tvglow", host) : null;
+    const patch = fx.kipas ? H("img", "tur-fanp", host) : null;
+    const fxv = H("div", "tur-fxv", host);
+    const hub = fx.kipas ? H("img", "tur-fanh", host) : null;
+    L.fxv = fxv;
+    fxv.style.height = (1000 / (L.ar || 16 / 9)).toFixed(2) + "px";
+    const o = { host: host, tv: null, fan: null, btns: {} };
+    if (fx.tv) {
+      o.tv = mkTv(L, fx.tv, variant, glow, fxv);
+      const bp = pAt(fx.tv.tombol, variant);
+      if (o.tv && bp) o.btns.tv = mkFxBtn("tv", bp, host);
+    }
+    if (fx.kipas) {
+      o.fan = mkFan(fx.kipas, patch, fxv, hub);
+      const bp = pAt(fx.kipas.tombol, variant);
+      if (o.fan && bp) o.btns.kipas = mkFxBtn("kipas", bp, host);
+    }
+    L.fx = o;
+    fxApply(o);
+    startTvLoop();
+  }
+  function fxApply(o) {
+    if (o.tv) { o.tv.cv.classList.toggle("on", FX.tv); o.tv.glow.classList.toggle("on", FX.tv); }
+    if (o.fan) [o.fan.wrap, o.fan.patch, o.fan.hub].forEach((n) => n.classList.toggle("on", FX.kipas));
+    Object.keys(o.btns).forEach((k) => {
+      const b = o.btns[k], t = FXTXT[k][FX[k] ? 1 : 0];
+      b.setAttribute("aria-pressed", FX[k] ? "true" : "false");
+      b.setAttribute("aria-label", t);
+      b.querySelector(".lab").textContent = t;
+    });
+  }
+  function setFx(kind, on) {
+    FX[kind] = !!on;
+    layers.forEach((L) => { if (L.fx) fxApply(L.fx); });
+    syncTools();
+    if (kind === "tv" && on) { drawTvNow(); startTvLoop(); }
+    el.live.textContent = (kind === "tv" ? "TV " : "Kipas ") + (on ? "menyala." : "mati.");
+  }
+  function keyFx(kind) {
+    const s = st.scene;
+    if (!s || !s.fx || !s.fx[kind]) { toast(kind === "tv" ? "Di foto ini belum ada TV yang bisa dinyalakan." : "Di foto ini belum ada kipas yang bisa dinyalakan."); return; }
+    setFx(kind, !FX[kind]);
+  }
+  function syncTools() {
+    el.tTv.setAttribute("aria-pressed", FX.tv ? "true" : "false");
+    el.tFan.setAttribute("aria-pressed", FX.kipas ? "true" : "false");
+  }
+  function updateTools(s) {
+    const fx = (s && s.fx) || {};
+    el.tTv.hidden = !fx.tv; el.tFan.hidden = !fx.kipas; el.tGyro.hidden = !Gyro.can;
+    el.tools.hidden = el.tTv.hidden && el.tFan.hidden && el.tGyro.hidden;
+    syncTools();
+  }
+
+  /* Gerak cahaya TV: satu putaran gambar ulang sekitar 30 kali per detik, hanya selama TV menyala dan halaman terlihat */
+  let tvRaf = 0, tvLast = 0;
+  function tvTick(now) {
+    tvRaf = 0;
+    if (!FX.tv || document.hidden) return;
+    const due = now - tvLast >= 30;
+    let any = false;
+    layers.forEach((L) => { if (L.pan && L.fx && L.fx.tv) { any = true; if (due) L.fx.tv.draw(now / 1000); } });
+    if (due) tvLast = now;
+    if (any) tvRaf = requestAnimationFrame(tvTick);
+  }
+  function startTvLoop() { if (FX.tv && !tvRaf && !document.hidden) tvRaf = requestAnimationFrame(tvTick); }
+  function drawTvNow() { layers.forEach((L) => { if (L.pan && L.fx && L.fx.tv) L.fx.tv.draw(performance.now() / 1000); }); }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) startTvLoop(); });
+
+  /* ---------------------------------------------------------
+     4c. Pindah ruang dengan halus
+     Titik pindah biasa: kamera mendekat ke titik itu, lalu gambar memudar ke ruang berikutnya.
+     Titik dengan pintu (data: pintu): kamera mendekat, pintu terbuka dan isinya cahaya (putih, atau hangat untuk suasana malam),
+     kamera masuk ke dalam cahaya, lalu ruang berikutnya muncul dari cahaya. Ruang di balik pintu sengaja tidak diperlihatkan,
+     karena sudut ambil fotonya berbeda dan hasilnya terlihat janggal.
+     Titik ke arah belakang kamera (data: balik): gambar meluncur ke samping seperti memutar badan.
+     Ketuk layar saat bergerak untuk mempercepatnya sampai tiba.
+     --------------------------------------------------------- */
+  const DOOR_MS = 1500, PLAIN_MS = 950;
+  const eio = (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  function loadImg(url) {
+    return new Promise((resolve) => {
+      const im = new Image();
+      let done = false;
+      const fin = () => { if (!done) { done = true; resolve(im); } };
+      im.onload = fin; im.onerror = fin;
+      im.decoding = "async"; im.src = url;
+      if (im.complete) fin();
+      setTimeout(fin, 2600);
+    });
+  }
+
+  /* Tirai cahaya: lingkaran terang yang membesar dari tengah pintu sampai memenuhi layar, lalu memudar saat ruang baru tampil */
+  const veil = H("div", "tur-veil", el.stage);
+  veil.hidden = true;
+  let veilT = 0;
+  function armVeil(sx, sy, rv) {
+    clearTimeout(veilT);
+    veil.classList.remove("rev");
+    veil.style.width = (rv * 2).toFixed(0) + "px"; veil.style.height = (rv * 2).toFixed(0) + "px";
+    veil.style.left = (sx - rv).toFixed(1) + "px"; veil.style.top = (sy - rv).toFixed(1) + "px";
+    veil.style.opacity = "0"; veil.style.transform = "scale(1)";
+    veil.hidden = false;
+  }
+  function revealVeil() {
+    if (veil.hidden || veil.classList.contains("rev")) return;
+    clearTimeout(veilT);
+    veil.style.opacity = "";
+    veil.classList.add("rev");
+    veilT = setTimeout(() => { veil.hidden = true; veil.classList.remove("rev"); veil.style.transform = ""; veil.style.opacity = ""; }, 1150);
+  }
+
+  function endTrip() {
+    const tr = st.trip;
+    if (tr) {
+      tr.done = true; cancelAnimationFrame(tr.raf); tr.timers.forEach(clearTimeout);
+      /* Dibatalkan di tengah jalan (ruang lama masih tampil): pintu kembali tertutup */
+      if (tr.door && st.front === tr.L) tr.door.reset();
+    }
+    clearTimeout(st.busyT);
+    st.trip = null; st.busy = false;
+    root.dataset.trip = "0";
+    revealVeil();
+  }
+  function travel(h, pt, variant) {
+    const dest = byId[h.ke], L = st.front, s = st.scene;
+    if (st.busy || !dest) return;
+    if (!s || !L || !L.pan || s.type !== "photo" || dest.type !== "photo" || root.dataset.mode !== "photo") { go(h.ke); return; }
+    st.busy = true; root.dataset.trip = "1";
+    clearTimeout(st.busyT);
+    st.busyT = setTimeout(endTrip, 9000);
+    cancelInertia(); cancelTween();
+    if (h.balik) { go(h.ke, { whip: pt[0] < .5 ? "l" : "r" }); return; }
+    const dv = variantFor(dest, st.pref);
+    const tr = st.trip = { raf: 0, timers: [], dest: dest, L: L, door: null, done: false, loaded: false, waiting: false, vt: 0, rate: 1, last: 0 };
+    /* Gambar tujuan dimuat selama kamera bergerak, jadi tidak ada jeda kalau jaringannya cepat */
+    loadImg(fileInfo(dest, dv).full).then(() => {
+      tr.loaded = true;
+      if (st.trip === tr && tr.waiting && !tr.done) cutTrip(tr);
+    });
+    runTrip(tr, L, h, pt, variant);
+  }
+  function runTrip(tr, L, h, pt, variant) {
+    const ar = L.ar || 16 / 9;
+    const q4 = h.pintu ? pAt(h.pintu.q, variant) : null;
+    const has = !!(q4 && q4.length === 4);
+    let tgt = pt, zf = 1.9;
+    if (has) {
+      const xs = q4.map((p) => p[0]), ys = q4.map((p) => p[1]);
+      const y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+      tgt = [(Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, (y0 + y1) / 2];
+      zf = clamp(.8 * st.vh / Math.max(40, (y1 - y0) * L.bh), 1.5, 3.3);
+    }
+    zf = clamp(Math.max(zf, st.view.z), 1, ZMAX);
+    const zEnd = has ? zf * 1.3 : zf;
+    const dw = L.bw * zEnd, dh = L.bh * zEnd, mu = Math.min(.5, st.vw / (2 * dw)), mv = Math.min(.5, st.vh / (2 * dh));
+    const uf = clamp(tgt[0], mu, 1 - mu), vf = clamp(tgt[1], mv, 1 - mv);
+    const door = has ? mkDoor(L, h.pintu, q4, ar) : null;
+    tr.door = door;
+    let kV = 1;
+    if (door) {
+      const c = h.pintu.cahaya;
+      root.dataset.cahaya = c === "hangat" || (c !== "putih" && variant === "malam") ? "hangat" : "putih";
+      /* Titik tengah pintu di layar saat kamera sampai, dari situ cahaya membesar */
+      const sx = clamp(st.vw / 2 + (tgt[0] - uf) * dw, 0, st.vw), sy = clamp(st.vh / 2 + (tgt[1] - vf) * dh, 0, st.vh);
+      const rv = Math.max(60, .22 * Math.min(st.vw, st.vh));
+      const far = Math.max(Math.hypot(sx, sy), Math.hypot(st.vw - sx, sy), Math.hypot(sx, st.vh - sy), Math.hypot(st.vw - sx, st.vh - sy));
+      kV = 1.25 * far / (.55 * rv);
+      armVeil(sx, sy, rv);
+    }
+    const T = door ? DOOR_MS : PLAIN_MS, v0 = { u: st.view.u, v: st.view.v, z: st.view.z };
+    tr.last = performance.now();
+    const tick = (now) => {
+      if (tr.done) return;
+      tr.vt += Math.max(0, now - tr.last) * tr.rate; tr.last = now;
+      const t = Math.min(tr.vt, T), e = eio(t / T);
+      st.view.u = v0.u + (uf - v0.u) * e;
+      st.view.v = v0.v + (vf - v0.v) * e;
+      st.view.z = v0.z * Math.pow(zEnd / v0.z, e);
+      applyPhoto();
+      if (door) {
+        door.frame(t);
+        const w = clamp((t - 800) / 580, 0, 1);
+        veil.style.opacity = (w * w).toFixed(3);
+        veil.style.transform = "scale(" + (1 + (kV - 1) * w * w * w).toFixed(3) + ")";
+      }
+      if (t < T) tr.raf = requestAnimationFrame(tick); else arriveTrip(tr);
+    };
+    tr.raf = requestAnimationFrame(tick);
+  }
+  function arriveTrip(tr) {
+    if (tr.done) return;
+    if (tr.loaded) { cutTrip(tr); return; }
+    tr.waiting = true;
+    tr.timers.push(setTimeout(() => { if (!tr.done) showLoader(true); }, 420));
+  }
+  function cutTrip(tr) {
+    if (tr.done) return;
+    tr.done = true;
+    cancelAnimationFrame(tr.raf); tr.timers.forEach(clearTimeout);
+    showLoader(false);
+    go(tr.dest.id);
+  }
+  function skipTrip() {
+    const tr = st.trip;
+    if (!tr || tr.done || tr.waiting) return;
+    tr.rate = 4.5;
+  }
+
+  /* Daun pintu: salinan foto yang dipotong sebesar pintu, lalu digeser atau diayun dengan transformasi perspektif.
+     Di baliknya hanya ada cahaya, ditambah pendar lembut di sekeliling pintu. */
+  function swingM(phi, sigma, kap, u0, v0, hingeRight) {
+    const s = Math.sin(phi), c = Math.cos(phi), uu = hingeRight ? 1 - u0 : u0;
+    const T = [c - uu * sigma * kap * s, 0, 0, -v0 * sigma * kap * s, 1, 0, -sigma * kap * s, 0, 1];
+    if (!hingeRight) return T;
+    const Mir = [-1, 0, 1, 0, 1, 0, 0, 0, 1];
+    return m3.mul(Mir, m3.mul(T, Mir));
+  }
+  function mkDoor(L, d, q4, ar) {
+    const host = L.fxv;
+    if (!host || !L.full) return null;
+    const VH = 1000 / ar, q = quadV(q4, ar), Hq = m3.quad(q), Hi = Hq && m3.inv(Hq);
+    if (!Hi) return null;
+    const near = d.buka === "dekat", sliding = d.jenis === "geser2";
+    const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]);
+    const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, dwV = x1 - x0, dhV = y1 - y0;
+    const wrap = H("div", "tur-door", host);
+    wrap.style.height = VH.toFixed(2) + "px";
+    wrap.style.clipPath = polyCss(q); wrap.style.webkitClipPath = polyCss(q);
+    /* Isi pintu: cahaya paling terang di tengah, sedikit redup ke tepi */
+    const lum = H("div", "tur-lumen", wrap);
+    lum.style.background = "radial-gradient(ellipse " + (dwV * .8).toFixed(1) + "px " + (dhV * .66).toFixed(1) + "px at " + cx.toFixed(1) + "px " + (cy + dhV * .05).toFixed(1) + "px, rgba(var(--lc),1) 0%, rgba(var(--lc),1) 30%, rgba(var(--lc2),1) 100%)";
+    /* Pendar di luar pintu */
+    const R = Math.max(dwV, dhV) * 1.05;
+    const bloom = H("div", "tur-bloom", host);
+    bloom.style.width = (R * 2).toFixed(1) + "px"; bloom.style.height = (R * 2).toFixed(1) + "px";
+    bloom.style.left = cx.toFixed(1) + "px"; bloom.style.top = cy.toFixed(1) + "px";
+    const leaf = (pts, inHost) => {
+      const i = H("img", "tur-leaf", inHost);
+      i.alt = ""; i.src = L.full.currentSrc || L.full.src; i.draggable = false;
+      i.style.height = VH.toFixed(2) + "px";
+      i.style.clipPath = polyCss(pts); i.style.webkitClipPath = polyCss(pts);
+      return i;
+    };
+    let set;
+    if (sliding) {
+      const mt = m3.app(Hq, .5, 0), mb = m3.app(Hq, .5, 1);
+      const a = leaf([q[0], mt, mb, q[3]], wrap), b = leaf([mt, q[1], q[2], mb], wrap);
+      const T = (du) => m3.mul(Hq, m3.mul([1, 0, du, 0, 1, 0, 0, 0, 1], Hi));
+      set = (p) => { a.style.transform = m3.css(T(-.52 * p)); b.style.transform = m3.css(T(.52 * p)); };
+    } else {
+      const sigma = near ? 1 : -1, kap = d.k || .4, right = d.engsel === "kanan";
+      const pc = m3.app(Hi, 500, VH / 2), u0 = clamp(pc[0], -2.5, 3.5), v0 = clamp(pc[1], -2, 3);
+      const a = leaf(q, near ? host : wrap);
+      set = (p) => { a.style.transform = m3.css(m3.mul(Hq, m3.mul(swingM(rad(76) * p, sigma, kap, u0, v0, right), Hi))); };
+    }
+    set(0);
+    return {
+      /* t = milidetik sejak gerak dimulai. Pintu mulai terbuka di 140 ms dan penuh di 940 ms. */
+      frame(t) {
+        const p = eio(clamp((t - 140) / 800, 0, 1));
+        set(p);
+        bloom.style.opacity = (.9 * (1 - (1 - p) * (1 - p))).toFixed(3);
+        bloom.style.transform = "translate(-50%,-50%) scale(" + (.7 + .5 * p).toFixed(3) + ")";
+      },
+      reset() { set(0); bloom.style.opacity = "0"; }
+    };
+  }
+
+  /* ---------------------------------------------------------
+     4d. Gerak HP: miringkan atau putar HP untuk melihat sekeliling (seperti video 360 di YouTube)
+     Arah belakang HP dihitung dari sensor (alpha, beta, gamma), lalu perubahannya ditambahkan ke tampilan.
+     Geser jari tetap bisa dipakai bersamaan. Tidak ada data yang disimpan atau dikirim.
+     --------------------------------------------------------- */
+  const Gyro = { can: false, on: false, v: null, raw: null, last: null, hold: false, zoom: 1.3, savedZ: 0, got: 0, timer: 0, raf: 0 };
+  Gyro.can = "DeviceOrientationEvent" in window && (window.matchMedia("(pointer:coarse)").matches || (navigator.maxTouchPoints || 0) > 0);
+  const anyDialog = () => !!(el.mapd.open || el.intro.open || el.help.open || el.share.open);
+  function headingPitch(V) { return { h: norm360(deg(Math.atan2(V[0], V[1]))), p: deg(Math.asin(clamp(V[2], -1, 1))) }; }
+  /* Sensor hanya mencatat arah terbaru. Penghalusan dan penggeseran gambar dilakukan tiap frame layar (gyroFrame),
+     jadi geraknya tetap mulus walaupun sensor mengirim data jarang atau tidak rata. */
+  function onOri(e) {
+    if (!Gyro.on || e.beta == null || e.gamma == null) return;
+    Gyro.got = 1;
+    const a = rad(e.alpha || 0), b = rad(e.beta), c = rad(e.gamma);
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(c), sg = Math.sin(c);
+    const d = [-ca * sg - sa * sb * cg, -sa * sg + ca * sb * cg, -cb * cg];
+    Gyro.raw = d;
+    if (!Gyro.v) { Gyro.v = d.slice(); Gyro.last = headingPitch(d); }
+  }
+  function gyroFrame() {
+    Gyro.raf = 0;
+    if (!Gyro.on) return;
+    const d = Gyro.raw, V = Gyro.v;
+    if (d && V) {
+      for (let i = 0; i < 3; i++) V[i] += (d[i] - V[i]) * .3;
+      const n = Math.hypot(V[0], V[1], V[2]) || 1;
+      V[0] /= n; V[1] /= n; V[2] /= n;
+      const hp = headingPitch(V);
+      if (Math.abs(hp.p) > 80) Gyro.hold = true;
+      else if (Gyro.hold) { Gyro.hold = false; Gyro.last = hp; }
+      else {
+        const dh = ((hp.h - Gyro.last.h + 540) % 360) - 180, dp = hp.p - Gyro.last.p;
+        if (Math.abs(dh) >= .06 || Math.abs(dp) >= .06) { Gyro.last = hp; gyroApply(dh, dp); }
+      }
+    }
+    Gyro.raf = requestAnimationFrame(gyroFrame);
+  }
+  function gyroApply(dh, dp) {
+    const s = st.scene;
+    if (!s || st.busy || anyDialog()) return;
+    cancelInertia();
+    if (isPano()) {
+      st.cam.yaw = norm360(st.cam.yaw + dh);
+      st.cam.pitch = clamp(st.cam.pitch + dp, -88, 88);
+      Pano.draw(); hudDirty();
+      return;
+    }
+    const m = metrics();
+    if (!m) return;
+    const vfov = deg(2 * Math.atan(Math.tan(rad(s.fov) / 2) / (m.L.ar || 2)));
+    st.view.u += dh / s.fov;
+    st.view.v -= dp / vfov * 1.4;
+    applyPhoto();
+  }
+  function gyroToggle() {
+    if (Gyro.on) { gyroStop(); return; }
+    const DOE = window.DeviceOrientationEvent;
+    /* Safari di iPhone dan sebagian Chrome meminta izin dulu lewat requestPermission. Android biasanya langsung boleh.
+       Hanya jawaban "denied" yang dianggap penolakan. Jawaban lain (misal "prompt") tetap dicoba, lalu dicek lewat ada tidaknya data sensor. */
+    if (DOE && typeof DOE.requestPermission === "function") {
+      let p = null;
+      try { p = DOE.requestPermission(); } catch (e) { p = null; }
+      if (!p || !p.then) { gyroStart(); return; }
+      p.then(
+        (r) => { if (r === "denied") toast("Akses gerak HP ditolak. Buka setelan situs di browser, izinkan sensor gerak, lalu coba lagi.", 6000); else gyroStart(); },
+        () => gyroStart()
+      );
+    } else gyroStart();
+  }
+  function gyroStart() {
+    Gyro.on = true; Gyro.v = null; Gyro.raw = null; Gyro.last = null; Gyro.hold = false; Gyro.got = 0;
+    window.addEventListener("deviceorientation", onOri);
+    cancelAnimationFrame(Gyro.raf); Gyro.raf = requestAnimationFrame(gyroFrame);
+    el.tGyro.setAttribute("aria-pressed", "true");
+    root.dataset.gyro = "1";
+    Gyro.savedZ = 0;
+    if (st.scene && !isPano() && st.front && st.view.z < Gyro.zoom - .02) { Gyro.savedZ = st.view.z; animatePhoto({ u: st.view.u, v: st.view.v, z: Gyro.zoom }, 420); }
+    toast("Gerak HP menyala. Miringkan atau putar HP pelan-pelan untuk melihat sekeliling.", 4200);
+    clearTimeout(Gyro.timer);
+    Gyro.timer = setTimeout(() => { if (Gyro.on && !Gyro.got) { gyroStop(); toast("HP ini belum mengirim data gerak. Pastikan sensor gerak diizinkan di setelan situs, lalu coba lagi.", 5500); } }, 1900);
+  }
+  function gyroStop() {
+    Gyro.on = false;
+    window.removeEventListener("deviceorientation", onOri);
+    cancelAnimationFrame(Gyro.raf); Gyro.raf = 0;
+    clearTimeout(Gyro.timer);
+    el.tGyro.setAttribute("aria-pressed", "false");
+    root.dataset.gyro = "0";
+    if (Gyro.savedZ && st.scene && !isPano() && st.front && Math.abs(st.view.z - Gyro.zoom) < .05) animatePhoto({ u: st.view.u, v: st.view.v, z: Gyro.savedZ }, 380);
+    Gyro.savedZ = 0;
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { Gyro.v = null; Gyro.raw = null; Gyro.last = null; Gyro.hold = false; } });
+
   /* ----- Kendali pointer: geser, cubit, gulir, ketuk dua kali ----- */
   const ptrs = new Map();
   let gest = null, samples = [], inertia = 0, lastTap = { t: 0, x: 0, y: 0 };
@@ -657,7 +1201,8 @@
 
   function onDown(e) {
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    if (e.target.closest && e.target.closest(".tur-hs,.tur-pin")) return;
+    if (e.target.closest && e.target.closest(".tur-hs,.tur-pin,.tur-fxbtn")) return;
+    if (st.busy) { skipTrip(); return; }
     cancelInertia(); cancelTween();
     try { el.stage.setPointerCapture(e.pointerId); } catch (x) { /* abaikan */ }
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -748,6 +1293,7 @@
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
     if (document.querySelector("dialog[open]")) return;
     const k = e.key;
+    if (st.busy && k !== "Escape") return;
     let used = true;
     const stepPx = Math.max(60, st.vw * .09);
     if (k === "ArrowLeft") look(stepPx, 0);
@@ -761,6 +1307,8 @@
     else if (k === "m" || k === "M") openMap();
     else if (k === "u" || k === "U") setMeasure(!st.measure);
     else if (k === "i" || k === "I") setInfo(!st.infoOpen);
+    else if (k === "t" || k === "T") keyFx("tv");
+    else if (k === "k" || k === "K") keyFx("kipas");
     else if (k === "f" || k === "F") toggleFull();
     else if (k === "?" || k === "h" || k === "H") openDialog(el.help);
     else if (k === "Escape") { if (!el.strip.hidden || el.more.dataset.open === "1") closeTransient(); else used = false; }
@@ -1153,9 +1701,9 @@
     if (!M) return;
     fact(parent, "Luas", nf(M.area, 2) + " m²");
     const pl = R.plafon || (NO_CEIL[id] ? "" : "3,00 m");
-    if (pl) fact(parent, /^kanopi/i.test(pl) ? "Atap" : "Tinggi plafon", pl, pl.length > 14);
+    if (pl) fact(parent, /^atap/i.test(pl) ? "Atap" : "Tinggi plafon", pl, pl.length > 14);
     if (M.r.length === 1) { const q = M.r[0]; fact(parent, "Ukuran ruang", nf((q[2] - q[0]) / 100, 2) + " × " + nf((q[3] - q[1]) / 100, 2) + " m"); }
-    fact(parent, "Elevasi lantai", fmtFFL(M.ffl));
+    fact(parent, "Tinggi lantai", fmtFFL(M.ffl), true);
     if (D.lantai && D.lantai[M.mat]) fact(parent, "Lantai", D.lantai[M.mat], true);
   }
   function mkDet(title, rows, open) {
@@ -1185,7 +1733,7 @@
     el.iLists.textContent = "";
     if (s.cat) {
       const p = H("p", "tur-i-text", el.iLists);
-      H("b", "", p).textContent = "Sudut pandang. ";
+      H("b", "", p).textContent = "Posisi kamera. ";
       p.appendChild(document.createTextNode(s.cat));
     }
     if (s.pins && s.pins.length) {
@@ -1195,8 +1743,6 @@
     if (its.length) {
       el.iLists.appendChild(mkDet("Isi ruangan menurut model", its.map((it) => ({ n: it.name, s: prettyDim(it.dim) || itemSize(it), fn: () => openMap({ item: it.id }) })), false));
     }
-    el.iNote.textContent = D.catatan || "";
-    el.iNote.hidden = !D.catatan;
   }
   function focusPin(i) {
     if (isPano()) return;
@@ -1225,6 +1771,20 @@
       H("span", "t", b).textContent = s.nama;
       b.addEventListener("click", () => { setStrip(false); go(s.id); });
     });
+    /* Ruang yang belum punya foto tampil sebagai kartu "Menyusul". Ketuk untuk melihat keterangan dan ukurannya di denah. */
+    const order = Object.keys(roomInfo);
+    MODEL.rooms.filter((r) => !scenes.some((s) => s.room === r.id))
+      .sort((a, b) => { const x = order.indexOf(a.id), y = order.indexOf(b.id); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); })
+      .forEach((r) => {
+        const b = H("button", "tur-st soon", H("li", "", el.stripList));
+        b.type = "button"; b.dataset.room = r.id;
+        b.setAttribute("aria-label", r.n + ", foto menyusul. Buka keterangannya di denah.");
+        const ph = H("span", "ph", b);
+        ph.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>';
+        H("i", "b", ph).textContent = "Menyusul";
+        H("span", "t", b).textContent = r.n;
+        b.addEventListener("click", () => { setStrip(false); openMap({ room: r.id }); });
+      });
   }
   function loadStripThumbs() {
     $$q("img[data-src]", el.stripList).forEach((im) => { im.src = im.dataset.src; im.removeAttribute("data-src"); });
@@ -1250,7 +1810,6 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, legacy); else legacy();
   }
   function openShare() {
-    if (D.qr) el.qrImg.src = D.qr;
     el.url.value = shareUrl();
     openDialog(el.share);
   }
@@ -1337,12 +1896,20 @@
       f.setCurrent(st.scene.id);
       setMapMeasure(!!o.measure);
       if (o.item != null) selectItem(o.item, true);
-      else if (!MapUI.sel || o.reset) selectRoom(st.scene.room, false);
+      else if (o.room) selectRoom(o.room, true);
+      else if (!MapUI.sel || o.reset) selectHere();
       else renderSide();
       hudDirty();
     });
   }
-  function mapSceneChanged() { if (st.mapOpen) renderSide(); }
+  /* Pilih ruang tempat kamera sekarang. Foto di luar rumah (halaman depan) tidak punya ruang di denah, jadi yang dipilih titik lihatnya. */
+  function selectHere() {
+    const s = st.scene;
+    if (!s) return;
+    if (mRooms[s.room]) selectRoom(s.room, false); else selectScene(s.id);
+  }
+  /* Setelah pindah titik lihat, pilihan lama di denah dilepas supaya denah yang dibuka lagi menunjukkan ruang tempat kamera sekarang */
+  function mapSceneChanged() { if (st.mapOpen) renderSide(); else clearSel(); }
 
   function setVBFast(vb) {
     const f = maps.full;
@@ -1418,7 +1985,7 @@
     g("m-fit").addEventListener("click", () => maps.full.fit());
   }
 
-  /* Pilih ruang, perabot, bukaan, atau titik pandang */
+  /* Pilih ruang, perabot, bukaan, atau titik lihat */
   function clearSel() {
     const s = MapUI.sel, f = maps.full;
     if (!s || !f) return;
@@ -1428,7 +1995,7 @@
     MapUI.sel = null;
   }
   function selectRoom(id, zoom) {
-    if (!mRooms[id]) return;
+    if (!mRooms[id]) { renderSide(); return; }
     clearSel();
     MapUI.sel = { t: "room", id: id };
     maps.full.rooms[id].classList.add("sel");
@@ -1528,32 +2095,33 @@
       roomFacts(H("dl", "tur-facts", c), sel.id);
       if (R.ringkas) H("p", "", c).textContent = R.ringkas;
       const n = items.filter((it) => it.room === sel.id).length;
-      if (n) H("p", "", c).textContent = n + " perabot dan sanitair tercatat di model untuk ruang ini. Ketuk salah satunya di denah untuk melihat ukurannya.";
+      if (n) H("p", "", c).textContent = n + " perabot dan perlengkapan kamar mandi tercatat di model untuk ruang ini. Ketuk salah satunya di denah untuk melihat ukurannya.";
       const sc = scenes.filter((s) => s.room === sel.id)[0];
       if (sc) cardBtn(c, "Lihat dari ruang ini", () => { closeDialog(el.mapd); go(sc.id); });
+      else H("p", "tur-soon-note", c).textContent = "Foto ruang ini menyusul. Ukuran dan isinya sudah tercatat di denah.";
     } else if (sel.t === "item") {
       const it = items[sel.id], r = mRooms[it.room];
-      H("p", "tur-kick mono", c).textContent = it.san ? "Sanitair" : "Perabot";
+      H("p", "tur-kick mono", c).textContent = it.san ? "Perlengkapan kamar mandi" : "Perabot";
       H("h3", "", c).textContent = it.name;
       const dl = H("dl", "tur-facts", c);
       if (it.dim) fact(dl, "Ukuran", prettyDim(it.dim), true);
-      fact(dl, "Kotak terluar", itemSize(it), true);
-      fact(dl, "Tinggi atas", nf(it.z1 / 100, 2) + " m");
+      fact(dl, "Ukuran luar", itemSize(it), true);
+      fact(dl, "Tinggi bagian atas", nf(it.z1 / 100, 2) + " m");
       if (r) fact(dl, "Ruang", r.n);
       const sc = scenes.filter((s) => s.room === it.room)[0];
       if (sc) cardBtn(c, "Lihat ruangnya", () => { closeDialog(el.mapd); go(sc.id); });
     } else if (sel.t === "op") {
       const o = MODEL.open[sel.id];
-      H("p", "tur-kick mono", c).textContent = OPKIND[o[1]] || "Bukaan";
+      H("p", "tur-kick mono", c).textContent = OPKIND[o[1]] || "Pintu atau jendela";
       H("h3", "", c).textContent = o[8] || OPKIND[o[1]];
       const dl = H("dl", "tur-facts", c);
       fact(dl, "Lebar", thou(Math.max(o[4] - o[2], o[5] - o[3])) + " cm");
       fact(dl, "Tinggi", thou(o[7] - o[6]) + " cm");
-      if (o[6] > 1) fact(dl, "Ambang bawah", thou(o[6]) + " cm");
+      if (o[6] > 1) fact(dl, "Tinggi dari lantai", thou(o[6]) + " cm");
       fact(dl, "Kode", o[0]);
     } else if (sel.t === "scene") {
       const s = byId[sel.id];
-      H("p", "tur-kick mono", c).textContent = "Titik pandang " + (s.i + 1);
+      H("p", "tur-kick mono", c).textContent = "Titik lihat " + (s.i + 1);
       H("h3", "", c).textContent = s.nama;
       if (s.cat) H("p", "", c).textContent = s.cat;
       cardBtn(c, "Lihat dari sini", () => { closeDialog(el.mapd); go(s.id); }, "btn primary small");
@@ -1563,7 +2131,7 @@
   function measureCard() {
     const c = H("div", "tur-res"), p = MapUI.pts;
     if (p.length < 2) {
-      H("p", "", c).textContent = (p.length ? "Ketuk titik kedua." : "Ketuk titik pertama di denah.") + " Titik menempel ke sudut dinding, bukaan, atau perabot yang dekat dengan jarimu.";
+      H("p", "", c).textContent = (p.length ? "Ketuk titik kedua." : "Ketuk titik pertama di denah.") + " Titik menempel ke sudut dinding, pintu, jendela, atau perabot yang dekat dengan jarimu.";
       if (p.length) cardBtn(c, "Ulangi", () => { MapUI.pts = []; drawMapMeasure(); renderSide(); });
       return c;
     }
@@ -1580,8 +2148,8 @@
     sd.textContent = "";
     if (MapUI.measure) sd.appendChild(measureCard());
     else if (MapUI.sel) sd.appendChild(selCard(MapUI.sel));
-    else { const c = H("div", "tur-sel", sd); H("p", "", c).textContent = "Ketuk ruang, perabot, pintu, atau titik pandang di denah untuk melihat keterangannya. Geser untuk menggeser denah, cubit atau gulir untuk zoom."; }
-    H("h3", "tur-side-h", sd).textContent = "Titik pandang";
+    else { const c = H("div", "tur-sel", sd); H("p", "", c).textContent = "Ketuk ruang, perabot, pintu, atau titik lihat di denah untuk melihat keterangannya. Geser untuk menggeser denah, cubit atau gulir untuk zoom."; }
+    H("h3", "tur-side-h", sd).textContent = "Titik lihat";
     const ul = H("ul", "tur-vp", sd);
     scenes.forEach((s) => {
       const b = H("button", "", H("li", "", ul));
@@ -1593,7 +2161,7 @@
     });
     H("h3", "tur-side-h", sd).textContent = "Keterangan warna";
     const lg = H("ul", "tur-legend", sd);
-    [["k-dry", "Ruang dalam"], ["k-wet", "Kamar mandi, dapur 2, dan area cuci"], ["k-out", "Deck, teras, dan garasi"], ["k-wall", "Dinding"]].forEach((r) => {
+    [["k-dry", "Ruang dalam"], ["k-wet", "Kamar mandi, dapur 2, dan area cuci"], ["k-out", "Teras kayu, teras, dan garasi"], ["k-wall", "Dinding"]].forEach((r) => {
       const li = H("li", "", lg);
       H("i", r[0], li);
       li.appendChild(document.createTextNode(r[1]));
@@ -1657,9 +2225,14 @@
   function boot() {
     measureStage();
     buildStrip();
-    el.helpNote.textContent = D.catatan || "";
     el.bFull.hidden = !canFs;
     if (navigator.share) el.native.hidden = false;
+    /* Tombol TV, kipas, dan gerak HP. Penjelasan gerak HP hanya tampil di perangkat sentuh yang punya sensor. */
+    el.tTv.addEventListener("click", () => keyFx("tv"));
+    el.tFan.addEventListener("click", () => keyFx("kipas"));
+    el.tGyro.addEventListener("click", gyroToggle);
+    $$q(".tur-how-touch,.tur-help-touch").forEach((n) => { n.hidden = !Gyro.can; });
+    updateTools(null);
 
     el.bPrev.addEventListener("click", () => step(-1));
     el.bNext.addEventListener("click", () => step(1));
