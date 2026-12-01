@@ -1,0 +1,50 @@
+/* ergo-gate.css — pintu akses, efek bloom, dan kotak karakter coming soon (dipakai ergonomi-ambastronge.html) */
+#eg,#eg *,#eg *::before,#eg *::after,#egchip,.eg-soon,.eg-soon *{box-sizing:border-box}
+html.eg-wait body>*:not(#eg){visibility:hidden}
+#eg{position:fixed;inset:0;z-index:9999;display:flex;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));color:#fff;
+ background:radial-gradient(120% 90% at 50% -10%,#22357a 0,#0b0f24 55%,#05060f 100%);animation:egIn .5s ease both}
+#eg.out{animation:egOut .4s ease forwards;pointer-events:none}
+#eg::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(2px 2px at 12% 18%,#fff8 50%,transparent),radial-gradient(2px 2px at 82% 12%,#fff8 50%,transparent),radial-gradient(1.5px 1.5px at 66% 70%,#fff6 50%,transparent),radial-gradient(1.5px 1.5px at 24% 82%,#fff6 50%,transparent);animation:egTw 3.4s ease-in-out infinite alternate}
+.eg-box{position:relative;margin:auto;width:min(520px,100%);padding:22px 18px 18px;border:3px solid var(--y,#fff200);background:rgba(8,10,24,.9);box-shadow:0 0 0 3px #000,8px 8px 0 #000,0 0 60px rgba(255,196,0,.16);animation:egRise .7s .1s cubic-bezier(.2,.8,.2,1) both}
+.eg-kick{margin:0 0 8px;font:400 .62rem/1.4 "Press Start 2P",monospace;letter-spacing:.08em;color:#8fb4ff;animation:egRise .6s .25s both}
+.eg-h{margin:0 0 14px;font:italic 900 clamp(1.7rem,8.5vw,2.6rem)/1.02 FiraEmb,"Fira Sans",sans-serif;text-transform:uppercase;animation:egRise .7s .35s both}
+.eg-h i{font-style:normal;color:#8fb4ff;padding:0 .08em}
+.eg-bloom{position:relative;display:inline-block;isolation:isolate;color:transparent;background:linear-gradient(100deg,var(--y2,#ffc400) 0%,var(--y,#fff200) 30%,#fffbd0 50%,var(--y,#fff200) 70%,var(--y2,#ffc400) 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;animation:egSweep 5s linear infinite}
+.eg-bloom::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;color:transparent;background:inherit;-webkit-background-clip:text;background-clip:text;filter:blur(.3em) brightness(1.3);animation:egPulse 2.8s ease-in-out infinite}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){.eg-bloom{color:var(--y,#fff200)}.eg-bloom::before{display:none}}
+.eg-lead{margin:0 0 12px;line-height:1.5;font-size:1rem;animation:egRise .6s .45s both}
+.eg-count{margin:8px 0 14px;font:400 clamp(1.1rem,6vw,1.6rem)/1.3 "Press Start 2P",monospace;color:var(--y,#fff200);text-shadow:0 0 18px rgba(255,242,0,.6);text-align:center}
+.eg-steps{margin:0 0 12px;padding-left:1.3em;line-height:1.5;animation:egRise .6s .55s both}.eg-steps li{margin:0 0 6px}
+.eg-qris{display:block;margin:6px auto 12px;width:min(220px,70%);height:auto;background:#fff;padding:8px;border:3px solid #000}
+.eg-btn{display:inline-block;padding:11px 16px;border:3px solid #000;background:linear-gradient(180deg,var(--y,#fff200),var(--y2,#ffc400));color:#000;font:italic 900 1rem/1 "Fira Sans",sans-serif;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:4px 4px 0 #000;transition:transform .12s,box-shadow .12s}
+.eg-btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 #000}.eg-btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+.eg-wa{display:block;text-align:center;margin:0 0 6px;background:linear-gradient(180deg,#7cf29a,#22c55e)}
+.eg-code{margin-top:16px;padding-top:14px;border-top:2px dashed #2c3a5e}.eg-code label{display:block;margin-bottom:6px;font-weight:700}
+.eg-row{display:flex;gap:8px}.eg-row input{flex:1;min-width:0;padding:11px 10px;border:3px solid #2c3a5e;background:#05060f;color:#fff;font:700 1rem/1 "Fira Sans",monospace;letter-spacing:.08em;text-transform:uppercase;border-radius:0}
+.eg-row input:focus{outline:none;border-color:var(--y,#fff200)}
+.eg-msg{min-height:1.4em;margin:8px 0 0;color:#ffb4b4}.eg-msg.shake{animation:egShake .4s}
+.eg-note{color:#ffd28a}.eg-link{display:inline-block;margin-top:14px;color:#8fb4ff}
+#eg :focus-visible,#egchip :focus-visible{outline:3px solid #fff;outline-offset:2px}
+#egchip{position:fixed;z-index:50;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:min(78vw,340px);padding:8px 10px;border:2px solid #000;background:linear-gradient(180deg,var(--y,#fff200),var(--y2,#ffc400));color:#000;font:400 .58rem/1.5 "Press Start 2P",monospace;box-shadow:3px 3px 0 #000;animation:egRise .5s both}
+#egchip.end{background:linear-gradient(180deg,#ffd9a0,#ff9a3c)}#egchip.ok{background:linear-gradient(180deg,#9ff7b4,#22c55e)}
+html.eg-chip footer{padding-bottom:64px}
+.eg-back{color:var(--y,#fff200);margin-left:.5em}
+/* karakter coming soon */
+.eg-soon{margin:28px 0 8px;padding:18px 14px;border:3px solid var(--y,#fff200);background:linear-gradient(160deg,#101736,#0a0d1f);color:#fff;box-shadow:6px 6px 0 #000}
+.eg-st{display:flex;align-items:center;gap:4px;min-height:1.7em;margin:0 0 14px;font:400 .78rem/1.5 "Press Start 2P",monospace;color:var(--y,#fff200);text-shadow:0 0 14px rgba(255,242,0,.55)}
+.eg-caret{width:.55em;height:1.1em;background:var(--y,#fff200);animation:egBlink 1s steps(1) infinite}
+.eg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.eg-sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.eg-tile{position:relative;margin:0;overflow:hidden;border:2px solid #2c3a5e;background:#0a0d1f;animation:egFloat 4.2s ease-in-out infinite;animation-delay:calc(var(--i)*-.45s)}
+.eg-tile img{display:block;width:100%;aspect-ratio:1/.93;object-fit:cover;filter:blur(1.5px) saturate(1.15)}
+.eg-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 65%);transform:translateX(-120%);animation:egShine 3.6s ease-in-out infinite;animation-delay:calc(var(--i)*.28s)}
+.eg-tile figcaption{position:absolute;left:0;right:0;bottom:0;padding:5px 2px 4px;font:400 .5rem/1.2 "Press Start 2P",monospace;text-align:center;color:var(--y,#fff200);background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}
+.eg-sn{margin:12px 0 0;color:#b8c4e8;font-size:.9rem}
+@keyframes egIn{from{opacity:0}to{opacity:1}}@keyframes egOut{to{opacity:0;transform:scale(1.04)}}
+@keyframes egRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes egSweep{to{background-position:-240% 0}}
+@keyframes egPulse{0%,100%{opacity:.5;filter:blur(.26em) brightness(1.1)}50%{opacity:1;filter:blur(.42em) brightness(1.55)}}
+@keyframes egBlink{50%{opacity:0}}@keyframes egTw{from{opacity:.35}to{opacity:1}}
+@keyframes egFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes egShine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes egShake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
