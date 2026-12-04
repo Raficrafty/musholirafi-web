@@ -2,7 +2,7 @@
    Gratis sekian jam sejak launching, setelah itu berbayar (QRIS + kode akses dari WhatsApp).
    Semua pengaturan ada di data.js, objek S.ergoGame. Kode akses dibuat lewat tools/kode-akses.html. */
 (()=>{
-const D=(typeof S!=='undefined'&&S)||{},C=D.ergoGame||{},CT=D.contact||{},PY=D.payment||{};
+const D=window.SITE||(typeof S!=='undefined'&&S)||{},C=D.ergoGame||{},CT=D.contact||{},PY=D.payment||{};
 const KEY='mr-akses-ergo',SALT='ergo-arena|',$=(s,r)=>(r||document).querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
 const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
@@ -42,7 +42,7 @@ const now=()=>Date.now()+off;
 const state=()=>okHash(store(KEY))?'ok':!valid?'cfg':now()<t0?'soon':now()<end?'free':'locked';
 const dur=ms=>{ms=Math.max(0,Math.floor(ms/1000));const d=Math.floor(ms/86400),h=Math.floor(ms%86400/3600),m=Math.floor(ms%3600/60),s=ms%60,p=n=>String(n).padStart(2,'0');return(d?d+' hari ':'')+p(h)+':'+p(m)+':'+p(s)};
 const fmt=t=>new Date(t).toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short',timeZone:'Asia/Jakarta'})+' WIB';
-const price=Number(C.price)||2000,uniq=C.uniqueCode!==false?1+Math.floor(Math.random()*199):0,total=price+uniq;
+const price=Number(C.price)||2000,uniq=(C.uniqueCode!==undefined?C.uniqueCode:PY.uniqueCode)!==false?1+Math.floor(Math.random()*199):0,total=price+uniq;
 
 /* ---------- tampilan ---------- */
 const lock=on=>{document.querySelectorAll('body>header,body>main,body>footer,body>#bk').forEach(e=>on?e.setAttribute('inert',''):e.removeAttribute('inert'))};
@@ -56,6 +56,7 @@ function body(st){
   return`<p class="eg-lead">Masa gratis sudah selesai. Sekarang game ini ${rp(price)}, sebagai dukungan untuk waktu yang sudah aku habiskan membuatnya.</p>
 <ol class="eg-steps"><li>Bayar tepat <b>${rp(total)}</b>${uniq?` (${rp(price)} plus kode unik ${uniq})`:''} lewat QRIS di bawah.</li><li>Kirim konfirmasi lewat WhatsApp. Aku cek dulu pembayarannya.</li><li>Aku kirim kode akses lewat WhatsApp, lalu masukkan di kolom paling bawah.</li></ol>
 ${PY.qrisImage?`<img class="eg-qris" src="${esc(PY.qrisImage)}" alt="Kode QRIS pembayaran" width="220" height="220">`:''}
+${PY.merchantName?`<p class="eg-note">QRIS atas nama ${esc(PY.merchantName)}</p>`:''}
 ${wa?`<a class="eg-btn eg-wa" href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener">Konfirmasi lewat WhatsApp</a>`:'<p class="eg-note">Nomor WhatsApp belum diisi di data.js.</p>'}`;
 }
 function openGate(st){

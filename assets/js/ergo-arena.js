@@ -1,6 +1,7 @@
 (()=>{
 /* musik latar: isi S.ergoGame.musicUrl di data.js dengan file musik yang kamu punya izinnya. Kosong = tanpa musik. */
 const BGURL=window.ERGO_BGM_URL||'';
+
 /* ERGO ARENA v6: kuis ergonomi + karakter pixel + bos + duel 1v1 dalam satu file.
    Gabungan v3 (menu, karakter, versus), v5 (PixelHeroes, duel online), dan server.js (relay LAN). */
 const $=i=>document.getElementById(i),sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
@@ -57,7 +58,7 @@ $('in').innerHTML='<div class="pc">'+(p?sp(p[2],p[3],56):'')+'<div><h3>'+z.n+'</
 $('mp').innerHTML=mp();inf('z3');
 $('mp').addEventListener('click',e=>{const z=e.target.closest('.zn');if(z){inf(z.dataset.z);bp(520,.08)}});
 const SA=["Pernyataan benar, alasan benar, dan keduanya berhubungan sebab-akibat","Pernyataan benar, alasan benar, tetapi tidak berhubungan sebab-akibat","Pernyataan benar, alasan salah","Pernyataan salah, alasan benar","Pernyataan dan alasan keduanya salah"];
-const LB={s:"Pernyataan dan alasan",p:"Pilihan ganda",m:"Pilih semua yang benar",j:"Jodohkan",o:"Urutkan",k:"Klik ilustrasi",e:"Esai"};
+const LB={s:"Pernyataan dan alasan",p:"Pilihan ganda",m:"Pilih semua yang benar",j:"Jodohkan",o:"Urutkan",k:"Klik ilustrasi",e:"Esai",b:"Benar atau salah",n:"Hitungan",i:"Isian singkat",h:"Klik gambar"};
 const L=[
 {n:"Dasar dan peta",k:[["Sistem, bukan benda","Ergonomi memandang manusia, tugas, perabot, dan lingkungan sebagai satu sistem. Yang disesuaikan adalah rancangannya, bukan tubuh penggunanya. Tujuannya aman, nyaman, efisien, dan sehat."],["Tiga ranah, empat dimensi","IEA membagi ergonomi menjadi fisik, kognitif, dan organisasi. Di kelas dipakai empat dimensi manusia: fisik, fisiologis, psikologis dan kognitif, sosial dan budaya (REFERENSI: IEA 2000, slide Dimensi Manusia)."]],q:[
 ["s","Merancang untuk P50 menjamin sebagian besar pengguna nyaman di semua ukuran tubuh.","P50 adalah nilai tengah populasi.",3,"Alasannya benar, tetapi nilai tengah satu ukuran tidak mewakili ujung rentang maupun kombinasi ukuran, jadi pernyataannya salah."],
@@ -116,7 +117,7 @@ const L=[
 ["o","Urutkan kekuatan bukti dari yang paling lemah ke paling kuat",["Dugaan tanpa pengujian","Observasi tunggal tanpa pembanding","Studi sampel kecil dengan pengukuran objektif","Studi terkontrol bersampel besar dengan pembanding"],"Makin ada pembanding, pengukuran objektif, dan sampel memadai, makin kuat bukti untuk sebab-akibat."],
 ["e","Pilih satu objek di studio, uraikan masalah ergonomisnya dari tiga dimensi berbeda, lalu usulkan satu perbaikan yang bisa diuji.","Poin: memilih objek, masalah pada tiga dimensi (fisik, fisiologis, kognitif, sosial), keterkaitan dengan konsep, usulan perbaikan yang spesifik, dan cara mengujinya lewat observasi, ukuran, atau keluhan dengan label bukti."],
 ["e","Seorang teman berkata ergonomi cukup dengan menghafal tabel ukuran dari buku. Tulis bantahanmu memakai sedikitnya tiga konsep.","Poin: data populasi dan zaman, mitos rata-rata dan rentang persentil, dimensi lain (fisiologis, kognitif, sosial), keberagaman pengguna dan universal design, bukti berlabel dan uji lapangan, durasi serta konteks pemakaian."]]}];
-L.push({n:"Ujian simulasi",k:[["Cara kerja","Sepuluh soal acak dari semua level, tanpa esai supaya skor bisa dihitung. Ulangi untuk mendapat kombinasi baru."]],q:[]});
+L.push({n:"Ujian simulasi",k:[["Cara kerja","Sepuluh soal acak dari semua tingkat (sekitar tiga perempatnya soal terbaru), tanpa esai supaya skor bisa dihitung. Waktu per soal mengikuti tingkat kesulitan. Ulangi untuk mendapat kombinasi baru."]],q:[]});
 
 const DN=["..........gggg..",".........gggggg.",".........gwdggg.",".........gggggg.",".........gwgwgg.",".....gggggggggg.","...gggggggggg.g.","..ggggggggggg...",".ggggyyyyggg....","gggggyyyyggg....",".ggggyyyyggg....","..gg..gg.gg.....","..gg..gg.gg.....","..dd..dd.dd....."];
 const KJ=["....s......s....","....ss....ss....","...gggggggggg...","..gggggggggggg..","..gwdgggggwdgg..","..gggggggggggg..","..gggwwwwwwggg..","...ggggggggggg..",".s.gggyyyyggg.s.",".gggggyyyyggggg.",".ggg.gyyyyg.ggg.",".gg..gyyyyg..gg.",".....gggggg.....",".....gg..gg.....",".....gg..gg.....","....ddd..ddd...."];
@@ -128,16 +129,136 @@ function ms(m,c,w,f){const h=m.length;return '<svg class="sp'+(f?' fx':'')+'" vi
 const PH=window.PixelHeroes,HERO=PH.HEROES,BOSS='ambaruwo',HID=PH.ORDER.filter(i=>i!==BOSS),NLV=7,BOSSLV=6,DUELLV=7;
 L.push({n:"Roh Purnama",k:[
 ["Roh Purnama","Ambaruwo adalah bos terakhir Ergo Arena. Ia menyerang dengan cakar bayangan, panggilan serigala, kawanan gagak, dan aura kegelapan. Semua serangannya datang dari karakter yang sama dengan karakter pilihan, hanya saja kali ini ia berdiri di seberangmu."],
-["Aturan bos","Dua belas soal acak dari semua level tanpa esai, waktu 30 detik per soal. Jawab benar untuk menyerang. Jawab salah atau kehabisan waktu, Ambaruwo menyerang dan kamu kehilangan 1 nyawa. Saat tiga nyawamu habis, ia melepas Purnama Kegelapan."],
+["Aturan bos","Dua belas soal acak dari semua tingkat tanpa esai (sekitar tiga perempatnya soal terbaru), waktu 30 detik per soal, 50 detik untuk soal panjang. Jawab benar untuk menyerang. Jawab salah atau kehabisan waktu, Ambaruwo menyerang dan kamu kehilangan 1 nyawa. Saat tiga nyawamu habis, ia melepas Purnama Kegelapan."],
 ["Cara menang","Habiskan darah Ambaruwo sebelum nyawamu habis. Serangan terakhirmu adalah ultimate dari karakter yang sedang kamu pakai."]],q:[]});
 MO[BOSSLV]=["Ambaruwo",null,null,115,0];TS[BOSSLV]=30;
+
+/* ===== soal terbaru dari v5: bank soal, sesi acak, dan penilaian ===== */
+const bukanEsai=q=>q[0]!=='e',unl=0;
+const bulat1=v=>Math.round(v*10+1e-9)/10,komaDes=v=>String(bulat1(v)).replace('.',',');
+const amanHtml=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* urutkan dan jodohkan: semua tepat = 1; minimal 2 tepat = sebagian (k/n, paling tinggi 0,9); hanya 1 atau 0 tepat = salah */
+const poinBagian=(k,n)=>k===n?1:k>=2?Math.min(.9,bulat1(k/n)):0;
+/* benar-salah: (benar − salah) / jumlah pernyataan, supaya menebak tidak menguntungkan */
+const poinBS=(k,n)=>k===n?1:2*k>n?Math.min(.9,bulat1((2*k-n)/n)):0;
+/* pilih semua yang benar: minimal 2 benar; tiap pilihan keliru mengurangi satu; mencentang semuanya tidak diberi poin */
+const hitungPilih=(v,kunci)=>{const b=v.filter(i=>kunci.includes(i)).length;return{b,s:v.length-b}};
+const poinPilih=(v,kunci,n)=>{const{b,s}=hitungPilih(v,kunci);
+return b===kunci.length&&!s?1:b<2||v.length===n?0:Math.min(.9,Math.max(0,bulat1((b-s)/kunci.length)))};
+
+/* judul hasil satu soal; di duel angkanya skor duel */
+const judulUmpan=(p,habis,duel)=>{const nyawa=unl?'':p>0?'<small>nyawa aman</small>':'<small>nyawa −1</small>';
+if(p===1)return'<p class="vd ok">✓ Benar!<span class="pt">'+(duel?'+100':'+1 poin')+'</span></p>';
+if(p>0)return'<p class="vd sb">Benar sebagian<span class="pt">+'+(duel?Math.round(p*100):komaDes(p)+' poin')+'</span>'+nyawa+'</p>';
+return'<p class="vd no">'+(habis?'⏱ Waktu habis':'✗ Belum tepat')+nyawa+'</p>'};
+
+const kutip=s=>'“'+s+'”',benarSalah=v=>v?'Benar':'Salah';
+const hurufPilihan=(akar,i)=>{const e=akar.querySelector('.opt[data-i="'+i+'"] b');return e?e.textContent+'. ':''};
+const labelTitik=(akar,id)=>{const e=akar.querySelector('[data-hs="'+id+'"]');return e?e.getAttribute('aria-label'):'Titik '+id};
+const daftarButir=(a,tag)=>'<'+(tag||'ul')+'>'+a.join('')+'</'+(tag||'ul')+'>';
+const butir=(kelas,isi,ket)=>'<li class="'+kelas+'">'+isi+(ket?'<span>'+ket+'</span>':'')+'</li>';
+const hitunganBagian=(k,n,p)=>'<p class="ht">'+(p>0?'Poin: '+k+' tepat ÷ '+n+(Math.abs(k/n-p)<1e-9?' = ':' ≈ ')+komaDes(p)+'.':'Poin sebagian diberikan mulai dari 2 bagian yang tepat.')+'</p>';
+const hitunganBS=(k,n,p)=>'<p class="ht">'+(p>0?'Poin: ('+k+' benar − '+(n-k)+' salah) ÷ '+n+(Math.abs((2*k-n)/n-p)<1e-9?' = ':' ≈ ')+komaDes(p)+'.':'Poin sebagian diberikan bila pernyataan yang benar lebih banyak daripada yang salah, supaya menebak tidak menguntungkan.')+'</p>';
+
+/* jawaban yang benar */
+function kunciHTML(x,ty,akar){
+if(ty==='p')return'<p><b>'+hurufPilihan(akar,x[3])+x[2][x[3]]+'</b></p>';
+if(ty==='m')return daftarButir(x[3].map(i=>butir('ok',x[2][i])));
+if(ty==='j')return daftarButir(x[2].map(r=>butir('ok',r[0]+' → <b>'+r[1]+'</b>')));
+if(ty==='o')return daftarButir(x[2].map(t=>butir('',t)),'ol');
+if(ty==='b')return daftarButir(x[2].map(r=>butir('ok',r[0]+' → <b>'+benarSalah(r[1])+'</b>')));
+if(ty==='n')return'<p><b>'+nilai(x[2],x[5])+'</b></p>';
+if(ty==='i')return'<p><b>'+x[2][0]+'</b></p>';
+if(ty==='h')return'<p><b>'+labelTitik(akar,x[2])+'</b></p>';
+return'<p><b>'+Z[x[2]].n+'</b>, berkaitan dengan '+ZONA[x[2]]+'.</p>'}
+
+/* di bagian mana jawaban pemain keliru; jw = jawaban pemain menurut jenis soal */
+function salahHTML(q,x,ty,p,jw,akar){
+const A=WHY[q.id]||[];
+if(q[0]==='s'){const S=i=>i<3,R=i=>i===0||i===1||i===3,k=x[3];
+const cek=(nama,j,b)=>butir(j===b?'ok':'no',nama+': kamu menilainya <b>'+benarSalah(j).toLowerCase()+'</b>'+(j===b?', dan itu tepat.':', padahal <b>'+benarSalah(b).toLowerCase()+'</b>.'));
+const L=[cek('Pernyataan',S(jw),S(k)),cek('Alasan',R(jw),R(k))];
+if(jw<2&&k<2)L.push(butir('no','Hubungan: '+(k===0?'alasan itu sebenarnya menjelaskan pernyataannya (sebab-akibat).':'keduanya benar, tetapi alasan itu bukan penyebab pernyataannya.')));
+return'<p>Kamu memilih <b>'+hurufPilihan(akar,jw)+x[2][jw]+'</b></p>'+daftarButir(L)}
+if(ty==='p')return'<p>Kamu memilih <b>'+hurufPilihan(akar,jw)+x[2][jw]+'</b></p>'+(A[jw]?'<p>'+A[jw]+'</p>':'');
+if(ty==='m'){const{b,s}=hitungPilih(jw,x[3]),nk=x[3].length;
+const L=jw.filter(i=>!x[3].includes(i)).map(i=>butir('no','<b>Keliru dipilih:</b> '+x[2][i],A[i])).concat(x[3].filter(i=>!jw.includes(i)).map(i=>butir('lw','<b>Terlewat:</b> '+x[2][i],A[i])));
+const ringkas=jw.length?'Kamu memilih '+b+' dari '+nk+' jawaban yang benar'+(s?' dan '+s+' pilihan yang keliru':'')+'.':'Kamu belum mencentang pilihan apa pun.';
+const hitung=p>0?'Poin: '+(s?'('+b+' benar − '+s+' keliru)':b+' benar')+' ÷ '+nk+(Math.abs((b-s)/nk-p)<1e-9?' = ':' ≈ ')+komaDes(p)+'.'
+:jw.length===x[2].length?'Mencentang semua pilihan tidak diberi poin.'
+:b<2?'Poin sebagian diberikan mulai dari 2 jawaban benar.':'Pilihan yang keliru menghapus poin dari yang benar, jadi hasilnya 0.';
+return'<p>'+ringkas+'</p>'+daftarButir(L)+'<p class="ht">'+hitung+'</p>'}
+if(ty==='j'){const n=x[2].length,k=x[2].filter((r,i)=>jw[i]===r[1]).length;
+return'<p>Tepat '+k+' dari '+n+' pasangan.</p>'+daftarButir(x[2].map((r,i)=>jw[i]===r[1]?'':butir('no',r[0],(jw[i]?'Kamu memilih '+kutip(jw[i]):'Kamu belum memilih')+', seharusnya <b>'+r[1]+'</b>.')))+hitunganBagian(k,n,p)}
+if(ty==='o'){const n=x[2].length,k=jw.filter((v,i)=>v===i).length;
+return'<p>Tepat di urutannya: '+k+' dari '+n+'. Urutan yang benar:</p>'+daftarButir(x[2].map((t,i)=>jw[i]===i?butir('ok',(i+1)+'. '+t):butir('no',(i+1)+'. '+t,'Di urutan ini kamu menaruh '+kutip(x[2][jw[i]])+'.')))+hitunganBagian(k,n,p)}
+if(ty==='b'){const n=x[2].length,k=x[2].filter((r,i)=>jw[i]===r[1]).length;
+return'<p>Tepat '+k+' dari '+n+' pernyataan.</p>'+daftarButir(x[2].map((r,i)=>jw[i]===r[1]?'':butir('no',r[0],'Kamu menjawab <b>'+benarSalah(jw[i])+'</b>, seharusnya <b>'+benarSalah(r[1])+'</b>.'+(A[i]?' '+A[i]:''))))+hitunganBS(k,n,p)}
+if(ty==='n')return'<p>Jawabanmu <b>'+amanHtml(jw)+'</b> belum sesuai.</p>';
+if(ty==='i')return'<p>Jawabanmu '+kutip(amanHtml(jw))+' belum cocok.</p>';
+if(ty==='h')return'<p>Kamu mengklik <b>'+labelTitik(akar,jw)+'</b>.</p>'+(A[jw]?'<p>'+A[jw]+'</p>':'');
+return'<p>Kamu mengklik area <b>'+Z[jw].n+'</b>. Area itu berkaitan dengan '+ZONA[jw]+'.</p>'}
+
+/* isi umpan balik di bawah judul hasil */
+function isiUmpan(q,x,ty,p,jw,habis,akar){
+const penjelasan='<p><b>Penjelasan:</b> '+(ty==='p'||ty==='m'?x[4]:x[3])+'</p>';
+if(p===1)return penjelasan;
+const kotak=(kelas,judul,isi)=>'<div class="kt'+kelas+'"><b>'+judul+'</b>'+isi+'</div>';
+const salah=habis?'':kotak('',p>0?'Yang masih keliru':'Letak salahnya',salahHTML(q,x,ty,p,jw,akar));
+/* pada pilih semua, jodohkan, urutkan, dan benar-salah, kuncinya sudah terlihat di daftar kesalahan */
+const perluKunci=habis||!['m','j','o','b'].includes(ty);
+return salah+(perluKunci?kotak(' kc','Jawaban yang benar',kunciHTML(x,ty,akar)):'')+penjelasan}
+/* isian: angka boleh memakai koma atau titik desimal; teks boleh salah ketik satu huruf */
+function angka(s){s=String(s).replace(/[^0-9.,]/g,'');if(!/[0-9]/.test(s))return NaN;
+if(/^[1-9]\d{0,2}([.,]\d{3})+$/.test(s))return Number(s.replace(/[.,]/g,''));
+const i=Math.max(s.lastIndexOf(','),s.lastIndexOf('.'));return Number(i<0?s:s.slice(0,i).replace(/[.,]/g,'')+'.'+s.slice(i+1))}
+const rapikan=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\b(proses|ilmu|disebut|yaitu|adalah)\b/g,' ').replace(/\s+/g,' ').trim();
+function jarak(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+const cocok=(v,daftar)=>{v=rapikan(v);return!!v&&daftar.some(k=>{k=rapikan(k);return v===k||(k.length>6&&jarak(v,k)<=1)})};
+const nilai=(a,u)=>a.toLocaleString('id-ID')+(!u?'':u==='%'?'%':' '+u);
+const nomor=n=>[...Array(n).keys()];
+const acakBeda=a=>{let r=sh(a);for(let k=0;k<20&&r.every((v,i)=>v===a[i]);k++)r=sh(a);return r};
+const NEW=NB.map(s=>{const t=s.t,a=t==='p'||t==='m'?[t,s.q,s.o,s.a,s.ex]:t==='j'||t==='o'||t==='b'?[t,s.q,s.o,s.ex]:t==='s'?[t,s.st,s.r,s.a,s.ex]:t==='n'?[t,s.q,s.a,s.ex,s.tol||0,s.u||'']:t==='e'?[t,s.q,s.a]:[t,s.q,s.a,s.ex];
+return Object.assign(a,{id:s.id,d:s.d,mat:s.mat,g:s.g,c:s.c,w:s.w||0,isNew:1})});
+const OLD=L.slice(0,5).flatMap((l,i)=>l.q.map((q,j)=>Object.assign(q,{id:'V'+i+'-'+j,d:VD[i][j]===undefined?1:VD[i][j],mat:l.n,isNew:0})));
+const SEEN=(()=>{try{return JSON.parse(localStorage.getItem('ergo.seen6'))||{}}catch(e){return{}}})();
+const catat=id=>{SEEN[id]=(SEEN[id]||0)+1;try{localStorage.setItem('ergo.seen6',JSON.stringify(SEEN))}catch(e){}};
+/* yang paling jarang dikerjakan didahulukan; di antara yang setara tetap acak */
+const jarang=a=>a.map(q=>[(SEEN[q.id]||0)+Math.random()*.9,q]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const esaiAkhir=a=>a.filter(bukanEsai).concat(a.filter(q=>!bukanEsai(q)));
+function latihan(d,n){const baru=NEW.filter(q=>q.d===d),lama=OLD.filter(q=>q.d===d);
+if(n==='all')return sh(baru.filter(bukanEsai)).concat(sh(lama.filter(bukanEsai)),sh(baru.concat(lama).filter(q=>!bukanEsai(q))));
+/* sekitar 80% soal terbaru dan 20% soal V5 setingkat, paling banyak satu esai di akhir */
+let esai=0;const ambil=(sumber,k,out)=>{for(const q of sumber){if(out.length>=k)break;if(out.includes(q))continue;if(!bukanEsai(q)){if(esai)continue;esai=1}out.push(q)}return out};
+const bj=jarang(baru),A=ambil(bj,Math.round(n*.8),[]),B=ambil(jarang(lama),n-A.length,[]);
+ambil(bj,n-B.length,A);return esaiAkhir(sh(A.concat(B)))}
+function ujian(n){const baru=NEW.filter(bukanEsai),per=sh([0,1,2,3]).map(d=>jarang(baru.filter(q=>q.d===d))),A=[],target=Math.round(n*.75);
+for(let i=0;A.length<target&&i<baru.length*4;i++){const q=per[i%4][Math.floor(i/4)];if(q)A.push(q)}
+return sh(A.concat(jarang(OLD.filter(bukanEsai)).slice(0,n-A.length)))}
+const BANK=[0,1,2,3,4].map(i=>L[i].q).concat([0,1,2,3].map(d=>NEW.filter(q=>q.d===d)));   /* urutan tetap: dipakai duel */
+let nLat=10;
+const PS='Soal pilih semua, urutkan, jodohkan, dan benar–salah memberi poin sebagian bila minimal 2 bagian tepat, dan nyawa tidak berkurang.';
+L[7]={n:'Duel',k:[],q:[]};MO[7]=MO[0];TS[7]=0;
+[0,1,2,3].forEach(d=>{L[8+d]={n:'Soal terbaru: '+TK[d],k:RK.map(r=>[r[0],r[1]]),q:[]};MO[8+d]=MO[[1,3,4,5][d]];TS[8+d]=0});
+const tagLv=i=>i===BOSSLV?'BOS':i===5?'UJIAN':i>=8?'BARU':'LV '+i;
+const tombol=(i,j,nama)=>'<button data-l="'+j+'" class="'+(j===i?'on':'')+'"><span class="bg'+(j>=8?' br':'')+'">'+tagLv(j)+'</span>'+nama+'</button>';
+const grup=(judul,isi)=>'<div class="grp"><b>'+judul+'</b><div>'+isi+'</div></div>';
+const daftarLevel=i=>grup('Soal terbaru',TK.map((t,d)=>tombol(i,8+d,t)).join(''))+grup('Materi V5',[0,1,2,3,4].map(j=>tombol(i,j,L[j].n)).join(''))+grup('Ujian dan bos',tombol(i,5,'Ujian simulasi')+tombol(i,BOSSLV,L[BOSSLV].n));
+/* waktu per soal (detik); 0 = tanpa batas */
+function waktu(q,t){if(t==='e')return 0;if(lv<5)return TS[lv];
+const panjang=['j','o','m','b','n','h','i'].includes(t)||q.g||q.c||q[5];
+if(lv===5)return[40,45,60,75][q.d]+(panjang?20:0);
+if(lv===BOSSLV)return 30+(panjang?20:0);
+const dasar=[0,60,75,90][q.d];return dasar?dasar+(panjang?30:0):0}
+const waktuTeks=i=>i>=8?['Tanpa batas','60 detik per soal, 90 untuk soal panjang','75 detik per soal, 105 untuk soal panjang','90 detik per soal, 120 untuk soal panjang'][i-8]:i===5?'40 sampai 75 detik per soal, makin tinggi tingkatnya makin lama':i===BOSSLV?'30 detik per soal, 50 untuk soal panjang':TS[i]?TS[i]+' detik per soal':'Tanpa batas';
 
 /* ---------- keadaan kuis ---------- */
 let lv=0,qi=0,sc=0,lives=3,mx=1,mc=1,rl=0,tmr;
 let ko=false,fz=0,finKe=0,akhir='',mulai=0;   /* ko: lawan sudah tumbang; fz: serangan penutup 0 belum, 1 berjalan, 2 selesai; akhir: '', 'menang', 'kalah' */
 const hz=()=>'♥'.repeat(Math.max(lives,0))+'♡'.repeat(3-Math.max(lives,0));
 const isBoss=()=>lv===BOSSLV,duelOn=()=>!!(window.DUEL&&DUEL.on);
-const nSoal=i=>i===5?10:i===6?12:L[i].q.filter(q=>q[0]!=='e').length;
+const nSoal=i=>i===5?10:i===6?12:i>=8?(nLat==='all'?NEW.concat(OLD).filter(q=>q.d===i-8&&q[0]!=='e').length:nLat):L[i].q.filter(q=>q[0]!=='e').length;
 
 /* ---------- karakter pixel yang dipilih (dipakai kuis, bos, karakter, dan duel) ---------- */
 const PFOTO={},PBIG={};
@@ -214,11 +335,11 @@ QA.ult('me',{damage:Math.min(100,Math.max(1,Math.round(dmg))),onHit:()=>{if(t===
 /* nyawamu habis di depan bos: Ambaruwo melepas ultimate-nya */
 function bossAkhir(){fz=1;const t=++finKe;intip();
 QA.ult('foe',{damage:1,onHit:()=>{if(t===finKe)hud()}}).then(()=>{if(t===finKe){fz=2;hud();if(akhir==='kalah')QA.celebrate('foe')}})}
-function jurusBenar(){
+function jurusBenar(p=1){
 /* serangan terakhir: darah lawan habis, atau ini soal bernilai yang terakhir */
 const masihAda=L[lv].q.slice(qi+1).some(q=>q[0]!=='e');
-if(lives>0&&(mc<=0||!masihAda))return seranganTerakhir(100*(mc+1)/mx);
-intip();QA.me(null,{damage:Math.round(100/mx),onHit:hud})}
+if(lives>0&&(mc<=0||!masihAda))return seranganTerakhir(100*(mc+p)/mx);
+intip();QA.me(null,{damage:Math.max(1,Math.round(100*p/mx)),onHit:hud})}
 function seranganMusuh(){intip();if(isBoss()&&lives<=0)return bossAkhir();QA.foe(null,{damage:1,onHit:hud})}
 function akhirKuis(w){akhir=w?'menang':'kalah';intip();
 if(w){if(!fz)seranganTerakhir(100*Math.max(mc,1)/mx);       /* menang walau soal terakhir meleset */
@@ -237,12 +358,13 @@ function arena(){if(duelOn())return DUEL.hud();const m=MO[lv],bos=isBoss();
 return '<div class="arena px'+(bos?' boss':'')+'" id="ar"><div class="hud"><span class="hz" id="hz">'+hz()+'</span><span><b>'+m[0]+(bos?' <i class="bt">BOS</i>':'')+'</b><span class="mbar"><i id="mhp" style="width:'+hpW()+'%"></i></span></span></div><div id="phh"></div><div class="skl" id="skl">'+sklHTML()+'</div><div class="tb"><i id="tbi"></i></div></div>'}
 function tstart(s,f){let t=s;const i=$('tbi');i.style.width='100%';tmr=setInterval(()=>{t-=.1;i.style.width=Math.max(t/s*100,0)+'%';if(t<=0){clearInterval(tmr);f()}},100)}
 function lvl(i){mulai=1;lv=i;qi=sc=0;
-if(i===5)L[5].q=sh(L.slice(0,5).flatMap(l=>l.q).filter(q=>q[0]!=='e')).slice(0,10);
-if(i===BOSSLV)L[BOSSLV].q=sh(L.slice(0,5).flatMap(l=>l.q).filter(q=>q[0]!=='e')).slice(0,12);
-lives=3;mx=mc=L[i].q.filter(q=>q[0]!=='e').length;resetPanggung();
-$('lv').innerHTML=L.slice(0,NLV).map((l,j)=>'<button data-l="'+j+'" class="'+(j===i?'on':'')+'"><span class="bg">'+(j===BOSSLV?'BOS':'LV '+j)+'</span>'+l.n+'</button>').join('');
-$('ls').innerHTML='<h3>'+L[i].n+'</h3>'+L[i].k.map(k=>'<div class="card"><b>'+k[0]+'</b><p>'+k[1]+'</p></div>').join('')+'<h3>'+(i===BOSSLV?'Pertarungan bos':'Latihan: lawan monster')+'</h3><p class="m">'+(i===BOSSLV?'Jawab benar untuk menyerang. Jawab salah atau kehabisan waktu, Ambaruwo menyerang dan kamu kehilangan 1 nyawa. Tiga nyawa habis berarti kalah.':'Jawab benar untuk menyerang. Jawab salah atau kehabisan waktu, kamu kehilangan 1 nyawa. Tiga nyawa habis berarti kalah. Saat lawan dikalahkan, karaktermu mengeluarkan serangan terakhir.')+'</p>'+pilihanHTML()+'<div class="row"><label class="ck2"><input type="checkbox" id="rl"'+(rl?' checked':'')+'> Tanpa batas waktu</label></div><div class="card" id="qz"></div>';
+if(i===5)L[5].q=ujian(10);else if(i===BOSSLV)L[BOSSLV].q=ujian(12);else if(i>=8)L[i].q=latihan(i-8,nLat);
+lives=3;mx=mc=L[i].q.filter(bukanEsai).length;resetPanggung();
+$('lv').innerHTML=daftarLevel(i);
+const jumlah=i>=8?'<div class="row"><span class="ck2">Jumlah soal:</span>'+[10,15,20,'all'].map(n=>'<button type="button" data-n="'+n+'" class="'+(n===nLat?'on':'')+'">'+(n==='all'?'Semua':n)+'</button>').join('')+'<button type="button" data-n="">↻ Acak ulang</button></div>':'';
+$('ls').innerHTML='<h3>'+L[i].n+'</h3>'+L[i].k.map(k=>'<div class="card"><b>'+k[0]+'</b><p>'+k[1]+'</p></div>').join('')+'<h3>'+(i===BOSSLV?'Pertarungan bos':'Latihan: lawan monster')+'</h3><p class="m">'+(i===BOSSLV?'Jawab benar untuk menyerang. Jawab salah atau kehabisan waktu, Ambaruwo menyerang dan kamu kehilangan 1 nyawa. Tiga nyawa habis berarti kalah.':'Jawab benar untuk menyerang. Jawab salah atau kehabisan waktu, kamu kehilangan 1 nyawa. Tiga nyawa habis berarti kalah. Saat lawan dikalahkan, karaktermu mengeluarkan serangan terakhir.')+' '+PS+'</p>'+pilihanHTML()+jumlah+'<div class="row"><label class="ck2"><input type="checkbox" id="rl"'+(rl?' checked':'')+'> Tanpa batas waktu</label></div><div class="card" id="qz"></div>';
 qz();if(i===BOSSLV)QA.banner('BOS: AMBARUWO','Roh Purnama','#8fb4ff')}
+$('ls').addEventListener('click',e=>{const j=e.target.closest('[data-n]');if(!j)return;const v=j.dataset.n;if(v)nLat=v==='all'?v:+v;lvl(lv);bp(520,.08)});
 $('ls').addEventListener('click',e=>{const b=e.target.closest('[data-px]');if(b){const baru=b.dataset.px;document.querySelectorAll('#ls [data-px]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});if(baru!==px){setPx(baru);pulihPanggung()}bp(520,.08)}});
 $('ls').addEventListener('change',e=>{if(e.target.id==='rl')rl=e.target.checked});
 $('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lvl(+b.dataset.l);bp(520,.08)}});
@@ -251,36 +373,64 @@ $('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lv
 /* ---------- soal: semua model soal dari v5, diperlengkapi arena dan bos ---------- */
 function qz(){const b=$('qz'),Q=L[lv].q,tot=Q.filter(q=>q[0]!=='e').length;
 clearInterval(tmr);b.classList.remove('fd');void b.offsetWidth;b.classList.add('fd');
-if(lives<=0||qi>=Q.length){const w=lives>0,m=MO[lv],bos=isBoss();b.innerHTML=arena()+'<div class="end '+(w?'win':'ko')+'">'+(w?'WINNER!':'K.O.')+'</div><h3>'+(w?(bos?'Menang! Ambaruwo tumbang dan semua level tamat':'Menang! '+m[0]+' tumbang'):'Kalah. '+m[0]+' menang kali ini')+'</h3><p>'+(w?'Nyawa tersisa '+lives+' dari 3, skor '+sc+' dari '+tot+'.':'Baca penjelasan tiap soal dan kartu di atas, lalu coba lagi.')+'</p><button class="p" id="rs">'+(w?'Ulangi':'Coba lagi')+'</button>'+(w&&lv<BOSSLV?' <button id="nl">'+(lv===BOSSLV-1?'Lawan bos Ambaruwo':'Level berikutnya')+'</button>':'')+(w&&bos?' <button id="dl">Duel 1 lawan 1</button>':'');pasang();akhirKuis(w);$('rs').addEventListener('click',()=>lvl(lv));if($('nl'))$('nl').addEventListener('click',()=>lvl(lv+1));if($('dl'))$('dl').addEventListener('click',()=>{location.hash='#versus'});bp(w?880:150,.3);return}
-let x=Q[qi];const t0=x[0];let ty=t0;
-if(ty==='s'){x=['p','<b>Pernyataan.</b> '+x[1]+'<br><b>Alasan.</b> '+x[2],SA,x[3],x[4]];ty='p'}
-let h=arena()+'<p class="m">Soal '+(qi+1)+' dari '+Q.length+', model: '+LB[t0]+'</p><div class="bar"><i style="width:'+qi/Q.length*100+'%"></i></div>'+(ty==='p'&&x[5]?'<div class="sy">'+sp(P[x[6]][2],P[x[6]][3],44)+'<p>'+x[5]+'</p></div>':'')+'<h3>'+x[1]+'</h3><div id="qa">';
-if(ty==='p'){const od=t0==='p'?sh(x[2].map((_,i)=>i)):x[2].map((_,i)=>i);h+=od.map((oi,ps)=>'<button class="opt" data-i="'+oi+'"><b>'+'ABCDE'[ps]+'</b>'+x[2][oi]+'</button>').join('')}
-else if(ty==='m')h+=x[2].map((t,i)=>'<label class="ck"><input type="checkbox" value="'+i+'"> '+t+'</label>').join('')+'<button class="p" id="ck">Cek</button>';
-else if(ty==='j'){const R=sh([...new Set(x[2].map(p=>p[1]))]);h+=x[2].map((p,i)=>'<div class="jr"><span>'+p[0]+'</span><select data-i="'+i+'" aria-label="'+p[0]+'"><option value="">Pilih</option>'+R.map(r=>'<option>'+r+'</option>').join('')+'</select></div>').join('')+'<button class="p" id="ck">Cek</button>'}
-else if(ty==='o')h+=sh(x[2].map((t,i)=>[t,i])).map(a=>'<button class="opt" data-i="'+a[1]+'">'+a[0]+'</button>').join('');
+if(lives<=0||qi>=Q.length){const w=lives>0,m=MO[lv],bos=isBoss();b.innerHTML=arena()+'<div class="end '+(w?'win':'ko')+'">'+(w?'WINNER!':'K.O.')+'</div><h3>'+(w?(bos?'Menang! Ambaruwo tumbang dan semua level tamat':'Menang! '+m[0]+' tumbang'):'Kalah. '+m[0]+' menang kali ini')+'</h3><p>'+(w?'Nyawa tersisa '+lives+' dari 3, skor '+komaDes(sc)+' dari '+tot+'.':'Baca penjelasan tiap soal dan kartu di atas, lalu coba lagi.')+'</p><button class="p" id="rs">'+(w?'Ulangi':'Coba lagi')+'</button>'+(w&&(lv<BOSSLV||(lv>=8&&lv<11))?' <button id="nl">'+(lv===BOSSLV-1?'Lawan bos Ambaruwo':lv>=8?'Tingkat berikutnya':'Level berikutnya')+'</button>':'')+(w&&bos?' <button id="dl">Duel 1 lawan 1</button>':'')+(w?'<p class="dn-soft">Kalau game ini membantumu, kamu boleh <button type="button" class="dn-open">traktir aku seikhlasnya</button>. Opsional, kok.</p>':'');pasang();akhirKuis(w);$('rs').addEventListener('click',()=>lvl(lv));if($('nl'))$('nl').addEventListener('click',()=>lvl(lv+1));if($('dl'))$('dl').addEventListener('click',()=>{location.hash='#versus'});bp(w?880:150,.3);return}
+const q=Q[qi],t0=q[0],duel=!!(window.DUEL&&DUEL.on);let x=q,ty=t0;
+if(ty==='s'){x=['p','<b>Pernyataan.</b> '+q[1]+'<br><b>Alasan.</b> '+q[2],SA,q[3],q[4]];ty='p'}
+const cerita=q.c||(t0==='p'&&q[5]),siapa=q.c?q.w:q[6],gambar=q.g?'<figure class="fig">'+FIG[q.g]+'</figure>':'';
+let h=arena()+'<p class="m"><span class="bg'+(q.isNew?' br':'')+'">'+(q.isNew?'BARU':'V5')+'</span>Soal '+(qi+1)+' dari '+Q.length+(duel?'':' · skor '+komaDes(sc))+' · '+TK[q.d]+' · '+LB[t0]+' · '+q.mat+'</p><div class="bar"><i style="width:'+qi/Q.length*100+'%"></i></div>'+(cerita?'<div class="sy">'+sp(P[siapa][2],P[siapa][3],44)+'<p>'+cerita+'</p></div>':'')+'<h3 id="qh" tabindex="-1">'+x[1]+'</h3>'+(ty==='h'?'':gambar)+'<div id="qa">'+(ty==='h'?gambar:'');
+if(ty==='p'){const od=t0==='p'?sh(nomor(x[2].length)):nomor(x[2].length);h+=od.map((oi,ps)=>'<button class="opt" data-i="'+oi+'"><b>'+'ABCDE'[ps]+'</b>'+x[2][oi]+'</button>').join('')}
+else if(ty==='m')h+=sh(nomor(x[2].length)).map(i=>'<label class="ck"><input type="checkbox" value="'+i+'"> '+x[2][i]+'</label>').join('')+'<button class="p" id="ck">Cek</button>';
+else if(ty==='j'){const R=sh([...new Set(x[2].map(p=>p[1]))]),urut=q.g?nomor(x[2].length):sh(nomor(x[2].length));h+=urut.map(i=>'<div class="jr"><span>'+x[2][i][0]+'</span><select data-i="'+i+'" aria-label="'+x[2][i][0]+'"><option value="">Pilih</option>'+R.map(r=>'<option>'+r+'</option>').join('')+'</select></div>').join('')+'<button class="p" id="ck">Cek</button>'}
+else if(ty==='o')h+='<p class="m">Klik berurutan, mulai dari yang pertama.</p>'+acakBeda(nomor(x[2].length)).map(i=>'<button class="opt" data-i="'+i+'">'+x[2][i]+'</button>').join('');
+else if(ty==='b')h+=sh(nomor(x[2].length)).map(i=>'<div class="tfr" data-i="'+i+'"><span>'+x[2][i][0]+'</span><div><button type="button" class="tf" data-v="1" aria-pressed="false">Benar</button><button type="button" class="tf" data-v="0" aria-pressed="false">Salah</button></div></div>').join('')+'<p class="m" id="isiw" role="status"></p><button class="p" id="ck">Cek</button>';
+else if(ty==='n'||ty==='i')h+='<div class="row isi"><input id="isi" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Jawabanmu" placeholder="'+(ty==='n'?'Ketik angkanya':'Ketik jawabanmu')+'"'+(ty==='n'?' inputmode="decimal"':'')+'>'+(ty==='n'&&x[5]?'<span>'+x[5]+'</span>':'')+'<button class="p" id="ck">Cek</button></div><p class="m" id="isiw" role="status"></p>';
 else if(ty==='k')h+=mp();
-else h+='<textarea id="ta" aria-label="Jawaban esai"></textarea><button class="p" id="ck">Lihat poin kunci</button>';
-b.innerHTML=h+'</div><div id="fb"></div>';pasang();
-const ex=ty==='p'||ty==='m'?x[4]:ty==='e'?'':x[3];
-const fin=(ok,w)=>{clearInterval(tmr);$('qa').inert=true;if(window.DUEL&&DUEL.on)return DUEL.fin(ok,w);
-if(ok===true){sc++;mc--;bp(784,.15);jurusBenar()}
-else if(ok===false){lives--;bp(150,.3);seranganMusuh()}
-$('fb').innerHTML=(ok===null?'<p>':'<p><b>'+(ok?'Tepat.':'Belum tepat.')+'</b> ')+w+'</p><button class="p" id="nx">'+(lives<=0||qi+1>=Q.length?'Lihat hasil':'Soal berikutnya')+'</button>';$('nx').addEventListener('click',()=>{qi++;qz()})};
-if(window.DUEL&&DUEL.on)DUEL.arm(fin,ex,t0);else if(TS[lv]&&!rl&&ty!=='e')tstart(TS[lv],()=>fin(false,'Waktu habis. '+ex));
-if(ty==='p')b.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{const i=+o.dataset.i;b.querySelectorAll('.opt').forEach(e=>{e.disabled=true;const d=+e.dataset.i;if(d===x[3])e.classList.add('y');else if(d===i)e.classList.add('n')});fin(i===x[3],x[4])}));
-else if(ty==='m')$('ck').addEventListener('click',()=>{const v=[...b.querySelectorAll('input:checked')].map(e=>+e.value);b.querySelectorAll('input').forEach(e=>{e.disabled=true;if(x[3].includes(+e.value))e.parentNode.classList.add('y')});$('ck').disabled=true;fin(v.length===x[3].length&&v.every(i=>x[3].includes(i)),x[4])});
-else if(ty==='j')$('ck').addEventListener('click',()=>{let n=0;b.querySelectorAll('select').forEach(s=>{const ok=s.value===x[2][+s.dataset.i][1];if(ok)n++;s.disabled=true;s.parentNode.classList.add(ok?'y':'n')});$('ck').disabled=true;fin(n===x[2].length,n+' dari '+x[2].length+' benar. '+x[3]+' Kunci: '+x[2].map(p=>p[0]+' = '+p[1]).join(', ')+'.')});
-else if(ty==='o'){const pk=[];b.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{pk.push(+o.dataset.i);o.disabled=true;o.insertAdjacentHTML('afterbegin','<b>'+pk.length+'</b>');if(pk.length===x[2].length)fin(pk.every((v,j)=>v===j),x[3]+' Urutan benar: '+x[2].map((t,i)=>(i+1)+'. '+t).join(' '))}))}
-else if(ty==='k')b.querySelectorAll('.zn').forEach(z=>z.addEventListener('click',()=>{if(b.querySelector('.zn.on'))return;z.classList.add('on');b.querySelectorAll('.zn').forEach(e=>{if(e.dataset.z===x[2])e.classList.add('ans')});fin(z.dataset.z===x[2],x[3])}));
-else $('ck').addEventListener('click',()=>{$('ck').disabled=true;fin(null,'<b>Poin kunci:</b> '+x[2]+' Nilai sendiri dengan menghitung berapa poin yang sudah kamu sebut.')})}
+else if(ty==='e')h+='<textarea id="ta" aria-label="Jawaban esai"></textarea><button class="p" id="ck">Lihat poin kunci</button>';
+b.innerHTML=h+'</div><div id="fb" aria-live="polite"></div>';pasang();
+const ex=ty==='p'||ty==='m'?x[4]:ty==='e'?'':x[3],el=s=>b.querySelectorAll(s);
+const tandaiBS=()=>el('.tfr').forEach(r=>{const k=x[2][+r.dataset.i][1],p=r.querySelector('.tf.on');r.classList.add(p&&+p.dataset.v===k?'y':'n');r.querySelectorAll('.tf').forEach(t=>{t.disabled=true;if(+t.dataset.v===k)t.classList.add('kj')})});
+/* pilihan yang benar ditandai, pilihan yang dicentang tetapi keliru diberi garis merah */
+const tandaiM=()=>el('input[type=checkbox]').forEach(e=>{e.disabled=true;if(x[3].includes(+e.value))e.parentNode.classList.add('y');else if(e.checked)e.parentNode.classList.add('n')});
+const tandaiJ=()=>el('select').forEach(s=>{s.disabled=true;s.parentNode.classList.add(s.value===x[2][+s.dataset.i][1]?'y':'n')});
+/* tampilkan kunci jawaban ketika waktu habis */
+const kunci=()=>{
+if(ty==='p')el('.opt').forEach(e=>{e.disabled=true;if(+e.dataset.i===x[3])e.classList.add('y')});
+else if(ty==='m')tandaiM();
+else if(ty==='j')tandaiJ();
+else if(ty==='b')tandaiBS();
+else if(ty==='o')el('.opt').forEach(e=>{e.disabled=true});
+else if(ty==='h')el('[data-hs="'+x[2]+'"]').forEach(e=>e.classList.add('ans'));
+else if(ty==='k')el('[data-z="'+x[2]+'"]').forEach(e=>e.classList.add('ans'))};
+const fin=(p,jw,habis)=>{clearInterval(tmr);$('qa').inert=true;if(habis)kunci();
+p=p===null?null:p===true?1:+p>0?+p:0;
+if(duel){const g=p===null?null:p>=1?1:0;return DUEL.fin(g===1,(habis?'<p>Waktu habis.</p>':'')+isiUmpan(q,x,ty,g,jw,habis,b))}
+catat(q.id);
+const umpan=p===null?'<p><b>Poin kunci:</b> '+x[2]+' Nilai sendiri dengan menghitung berapa poin yang sudah kamu sebut.</p>':judulUmpan(p,habis,0)+isiUmpan(q,x,ty,p,jw,habis,b);
+if(p>0){sc=bulat1(sc+p);mc=bulat1(mc-p);bp(p===1?784:659,.15);jurusBenar(p)}
+else if(p===0){lives--;bp(150,.3);seranganMusuh()}
+$('fb').innerHTML=umpan+'<button class="p" id="nx">'+(lives<=0||qi+1>=Q.length?'Lihat hasil':'Soal berikutnya')+'</button>';
+$('nx').addEventListener('click',()=>{qi++;qz()})};
+const lama=waktu(q,t0);
+if(duel)DUEL.arm(()=>fin(0,null,1),ex,t0);else if(lama&&!rl)tstart(lama,()=>fin(0,null,1));
+if(ty==='p')el('.opt').forEach(o=>o.addEventListener('click',()=>{const i=+o.dataset.i;el('.opt').forEach(e=>{e.disabled=true;const d=+e.dataset.i;if(d===x[3])e.classList.add('y');else if(d===i)e.classList.add('n')});fin(i===x[3]?1:0,i)}));
+else if(ty==='m')$('ck').addEventListener('click',()=>{const v=[...el('input:checked')].map(e=>+e.value);tandaiM();$('ck').disabled=true;fin(poinPilih(v,x[3],x[2].length),v)});
+else if(ty==='j')$('ck').addEventListener('click',()=>{const jw=x[2].map(()=>'');el('select').forEach(s=>{jw[+s.dataset.i]=s.value});tandaiJ();$('ck').disabled=true;fin(poinBagian(x[2].filter((r,i)=>jw[i]===r[1]).length,x[2].length),jw)});
+else if(ty==='o'){const pk=[];el('.opt').forEach(o=>o.addEventListener('click',()=>{pk.push(+o.dataset.i);o.disabled=true;o.insertAdjacentHTML('afterbegin','<b>'+pk.length+'</b>');if(pk.length===x[2].length){el('.opt').forEach(e=>e.classList.add(+e.dataset.i===pk.indexOf(+e.dataset.i)?'y':'n'));fin(poinBagian(pk.filter((v,j)=>v===j).length,x[2].length),pk)}}))}
+else if(ty==='b'){el('.tf').forEach(t=>t.addEventListener('click',()=>t.parentNode.querySelectorAll('.tf').forEach(z=>{z.classList.toggle('on',z===t);z.setAttribute('aria-pressed',String(z===t))})));
+$('ck').addEventListener('click',()=>{const rows=[...el('.tfr')];if(rows.some(r=>!r.querySelector('.tf.on'))){$('isiw').textContent='Pilih Benar atau Salah di semua baris dulu.';return}$('isiw').textContent='';const jw=[];rows.forEach(r=>{jw[+r.dataset.i]=+r.querySelector('.tf.on').dataset.v});tandaiBS();$('ck').disabled=true;fin(poinBS(x[2].filter((r,i)=>jw[i]===r[1]).length,x[2].length),jw)})}
+else if(ty==='n'||ty==='i'){const f=$('isi'),cek=()=>{if(f.disabled)return;const v=f.value.trim();if(!v||(ty==='n'&&isNaN(angka(v)))){$('isiw').textContent=ty==='n'?'Ketik angka dulu, misalnya 12 atau 0,5.':'Ketik jawabanmu dulu.';return}$('isiw').textContent='';const ok=ty==='n'?Math.abs(angka(v)-x[2])<=(x[4]||0)+1e-9:cocok(v,x[2]);f.disabled=true;$('ck').disabled=true;f.classList.add(ok?'y':'n');fin(ok?1:0,v)};
+$('ck').addEventListener('click',cek);f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cek()}})}
+else if(ty==='h'){let sudah=0;el('[data-hs]').forEach(z=>z.addEventListener('click',()=>{if(sudah)return;sudah=1;const ok=z.dataset.hs===x[2];z.classList.add(ok?'sel':'salah');el('[data-hs="'+x[2]+'"]').forEach(e=>e.classList.add('ans'));fin(ok?1:0,z.dataset.hs)}))}
+else if(ty==='k')el('.zn').forEach(z=>z.addEventListener('click',()=>{if(b.querySelector('.zn.on'))return;z.classList.add('on');el('.zn').forEach(e=>{if(e.dataset.z===x[2])e.classList.add('ans')});fin(z.dataset.z===x[2]?1:0,z.dataset.z)}));
+else $('ck').addEventListener('click',()=>{$('ck').disabled=true;fin(null)})}
 
 
 /* ---------- daftar level dengan pratinjau lawan ---------- */
-function lvm(){$('lvm').innerHTML=L.slice(0,NLV).map((l,i)=>'<li><a class="mi lvi'+(i===BOSSLV?' bos':'')+'" href="#main" data-l="'+i+'">'+(i===BOSSLV?'BOS':'LV '+i)+' '+l.n+'<small>Lawan: '+MO[i][0]+(i===BOSSLV?' (bos)':'')+'</small></a></li>').join('')}
+function lvm(){const it=i=>'<li><a class="mi lvi'+(i===BOSSLV?' bos':'')+'" href="#main" data-l="'+i+'">'+tagLv(i)+' '+L[i].n+'<small>Lawan: '+MO[i][0]+(i===BOSSLV?' (bos)':'')+'</small></a></li>',gh=t=>'<li class="gh">'+t+'</li>';
+$('lvm').innerHTML=gh('Soal terbaru')+[8,9,10,11].map(it).join('')+gh('Materi V5')+[0,1,2,3,4].map(it).join('')+gh('Ujian dan bos')+[5,6].map(it).join('')}
 function lvp(i){const m=MO[i],bos=i===BOSSLV;document.querySelectorAll('#lvm .mi').forEach(a=>a.classList.toggle('on',+a.dataset.l===i));
-$('lvi').innerHTML='<div class="ban'+(bos?' bos':'')+'">'+(bos?'<img class="bimg" alt="Ambaruwo" src="'+potret(BOSS,112)+'" width="140" height="140">':ms(m[1],m[2],Math.round(m[3]*2),m[4]))+'</div><h3>'+m[0]+'</h3><dl><dt>Level</dt><dd>'+L[i].n+'</dd><dt>Soal</dt><dd>'+nSoal(i)+'</dd><dt>Nyawa</dt><dd>3</dd><dt>Waktu</dt><dd>'+(TS[i]?TS[i]+' detik per soal':'Tanpa batas')+'</dd></dl><p class="m">'+(bos?'Jawab benar untuk menyerang. Jawab salah, Ambaruwo menyerang dan kamu kehilangan 1 nyawa.':'Jawab benar untuk menyerang monster. Jawab salah, kamu kehilangan 1 nyawa.')+'</p>'}
-lvm();lvp(0);
+$('lvi').innerHTML='<div class="ban'+(bos?' bos':'')+'">'+(bos?'<img class="bimg" alt="Ambaruwo" src="'+potret(BOSS,112)+'" width="140" height="140">':ms(m[1],m[2],Math.round(m[3]*2),m[4]))+'</div><h3>'+m[0]+'</h3><dl><dt>Level</dt><dd>'+L[i].n+'</dd><dt>Soal</dt><dd>'+nSoal(i)+'</dd><dt>Nyawa</dt><dd>3</dd><dt>Waktu</dt><dd>'+waktuTeks(i)+'</dd></dl><p class="m">'+(bos?'Jawab benar untuk menyerang. Jawab salah, Ambaruwo menyerang dan kamu kehilangan 1 nyawa.':'Jawab benar untuk menyerang monster. Jawab salah, kamu kehilangan 1 nyawa.')+'</p>'}
+lvm();lvp(8);
 $('lvm').addEventListener('click',e=>{const a=e.target.closest('.lvi');if(a){e.preventDefault();lvl(+a.dataset.l);location.hash='#main'}});
 $('lvm').addEventListener('mouseover',e=>{const a=e.target.closest('.lvi');if(a)lvp(+a.dataset.l)});
 $('lvm').addEventListener('focusin',e=>{const a=e.target.closest('.lvi');if(a)lvp(+a.dataset.l)});
@@ -412,13 +562,13 @@ function lost(why){if(D.phase==='play'){D.gone=1;D.why=why;finish(1)}else if(D.p
 
 
 /* ---------- pertandingan ---------- */
-const makePairs=(v,n)=>{const p=[];(v==='x'?[0,1,2,3,4]:[+v]).forEach(a=>L[a].q.forEach((q,b)=>{if(q[0]!=='e')p.push([a,b])}));return sh(p).slice(0,n)};
+const makePairs=(v,n)=>{const p=[];(v==='x'?[0,1,2,3,4,5,6,7,8]:[+v]).forEach(a=>(BANK[a]||[]).forEach((q,b)=>{if(q[0]!=='e')p.push([a,b])}));return sh(p).slice(0,n)};
 function startDuel(){if(!D.op)return;const pairs=makePairs(D.cfg.lv,D.cfg.n);D.net.send({t:'start',pairs});begin(pairs)}
 function begin(pairs){
-  if(!Array.isArray(pairs)||!pairs.length||pairs.some(p=>!L[p[0]]||!L[p[0]].q[p[1]]||p[0]>4))return;
+  if(!Array.isArray(pairs)||!pairs.length||pairs.some(p=>!BANK[p[0]]||!BANK[p[0]][p[1]]))return;
   clearTimeout(D.nt);clearInterval(D.nt2);clearTimeout(D.at);clearInterval(tmr);
   if(!D.sv)D.sv={lv,qi,sc,lives,mx,mc,rl};
-  const q=pairs.map(([a,b])=>L[a].q[b]);L[DUELLV]={n:'Duel',k:[],q};MO[DUELLV]=MO[0];TS[DUELLV]=0;
+  const q=pairs.map(([a,b])=>BANK[a][b]);L[DUELLV]={n:'Duel',k:[],q};MO[DUELLV]=MO[0];TS[DUELLV]=0;
   const z=()=>({lives:3,score:0,ben:0,sal:0,ms:0});
   Object.assign(D,{phase:'play',Q:q,k:0,R:[],res:0,why:'',tok:(D.tok||0)+1,ST:{me:z(),op:z()},vis:{me:z(),op:z()}});
   lv=DUELLV;rl=0;sc=0;lives=3;mx=mc=q.length;DU.on=1;
@@ -437,13 +587,13 @@ function syncLives(...ws){if(!D||!D.ST)return;(ws.length?ws:['me','op']).forEach
 function banner(a,b){const l=$('vsl'),r=$('vsr');if(l)l.textContent=String(a||'KAMU').toUpperCase();if(r)r.textContent=String(b||'LAWAN').toUpperCase()}
 DU.hud=()=>{const card=(w,p,me)=>{const v=D.vis[w];return '<div class="dp'+(v.lives<=0?' out':'')+'" id="dp-'+w+'"><img src="'+PFOTO[p.hero]+'" alt="" width="48" height="48"><div><b>'+esc(p.name)+(me?' (kamu)':'')+'</b><span class="hz" id="dh-'+w+'">'+hearts(v.lives)+'</span> <small id="ds-'+w+'">'+v.score+'</small></div></div>'};
   const r=D.R[D.k];return'<div class="arena duel" id="dhud"><div class="dr">'+card('me',D.me,1)+'<span class="vsx">VS</span>'+card('op',D.op,0)+'</div><div id="phh"></div><small id="dopa">'+(r&&r.op&&!r.me?'Lawan sudah menjawab!':'')+'</small><div class="tb"><i id="tbi"></i></div></div>'};
-DU.arm=(fin,ex,ty)=>{D.fin=fin;D.ex=ex;D.t0=performance.now();D.lim=['m','j','o'].includes(ty)?45:30;
+DU.arm=(fin,ex,ty)=>{D.fin=fin;D.ex=ex;D.t0=performance.now();D.lim=['m','j','o','b','n','h','i'].includes(ty)?45:30;
   tstart(D.lim,()=>fin(false,'Waktu habis. '+ex));if(D.R[D.k].op)cap()};
 function cap(){if(D.mine||D.phase!=='play')return;const rem=D.lim-(performance.now()-D.t0)/1000;
   if(rem>10){clearInterval(tmr);D.lim=(performance.now()-D.t0)/1000+10;tstart(10,()=>D.fin(false,'Waktu habis. '+D.ex))}}
 DU.fin=(ok,w)=>{if(D.mine)return;D.mine=1;const oa=$('dopa');if(oa)oa.textContent='';const k=D.k,ms=Math.round(performance.now()-D.t0),g=ok===true?1:0;
   D.R[k].me={ok:g,ms};D.net.send({t:'a',k,ok:g,ms});bp(g?784:150,.25);
-  $('fb').innerHTML='<p><b>'+(g?'Tepat.':'Belum tepat.')+'</b> '+w+'</p><p class="m" id="dst">Menunggu lawan menjawab…</p>';tryResolve(k)};
+  $('fb').innerHTML='<p><b>'+(g?'Tepat.':'Belum tepat.')+'</b></p>'+w+'<p class="m" id="dst">Menunggu lawan menjawab…</p>';tryResolve(k)};
 function onAns(m){const r=D.R[m.k]=D.R[m.k]||{};if(r.op)return;r.op={ok:m.ok?1:0,ms:+m.ms||0};
   if(m.k===D.k&&D.phase==='play'){const e=$('dopa');if(e&&!r.me)e.textContent='Lawan sudah menjawab! Sisa 10 detik.';cap()}tryResolve(m.k)}
 function tryResolve(k){const r=D.R[k];if(!r||!r.me||!r.op||r.done||D.phase!=='play')return;r.done=1;
@@ -503,7 +653,7 @@ function view(){
   else if(D.phase==='lobby'){const o=D.op,h=D.host;
     DA.ensure(D.me.hero,o?{hero:o.hero}:null,'arena');banner(D.me.name,o?o.name:'');
     root.innerHTML=stage(o?esc(D.me.name)+' ('+HERO[D.me.hero].name+') melawan '+esc(o.name)+' ('+HERO[o.hero].name+')':'Menunggu lawan masuk…')+'<h2>Ruangan <span class="code">'+D.room+'</span></h2><p class="m">'+(h?'Kasih kode ini ke temanmu, lalu tunggu dia masuk.':(o?'Sudah masuk. Tunggu tuan rumah memulai duel.':'Mencari ruangan…'))+' Server tersambung: '+D.link[0]+' dari '+D.link[1]+(D.link[0]?'.':'. Cek internetmu.')+'</p>'
-    +(h?'<div class="card"><div class="row"><label>Materi <select id="dlv"><option value="x">Campuran semua level</option>'+L.slice(0,5).map((l,i)=>'<option value="'+i+'"'+(D.cfg.lv==i?' selected':'')+'>Level '+i+': '+l.n+'</option>').join('')+'</select></label><label>Jumlah soal <select id="dnq">'+[5,8,10].map(n=>'<option'+(D.cfg.n===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div><button class="p" id="dgo"'+(o?'':' disabled')+'>Mulai duel</button></div>':'')
+    +(h?'<div class="card"><div class="row"><label>Materi <select id="dlv"><option value="x">Campuran semua soal</option>'+L.slice(0,5).map((l,i)=>'<option value="'+i+'"'+(D.cfg.lv==i?' selected':'')+'>Level '+i+': '+l.n+'</option>').join('')+'<optgroup label="Soal terbaru">'+TK.map((t,d)=>'<option value="'+(5+d)+'"'+(D.cfg.lv==5+d?' selected':'')+'>Terbaru: '+t+'</option>').join('')+'</optgroup></select></label><label>Jumlah soal <select id="dnq">'+[5,8,10].map(n=>'<option'+(D.cfg.n===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div><button class="p" id="dgo"'+(o?'':' disabled')+'>Mulai duel</button></div>':'')
     +'<div class="card"><p class="m">Ganti karakter</p>'+picker(D.me.hero)+'</div><p><button id="dx">Keluar</button></p>'}
   else if(D.phase==='end'){const a=D.ST.me,b=D.ST.op,row=(n,x,y)=>'<tr><td>'+n+'</td><td>'+x+'</td><td>'+y+'</td></tr>',w=D.res>0?'win':D.res<0?'ko':'seri';
     root.innerHTML=stage(D.res>0?esc(D.me.name)+' pamer kemenangan!':D.res<0?esc(D.op.name)+' pamer kemenangan.':'Seri, kedua karakter bertahan.')+'<div class="card"><div class="end '+w+'">'+(D.res>0?'KAMU MENANG!':D.res<0?'KAMU KALAH':'SERI')+'</div><p>'+esc(D.why)+'</p><table class="dstat"><tr><th></th><th>'+esc(D.me.name)+'</th><th>'+esc(D.op.name)+'</th></tr>'+row('Nyawa',a.lives,b.lives)+row('Benar',a.ben,b.ben)+row('Salah',a.sal,b.sal)+row('Skor',a.score,b.score)+row('Waktu total',(a.ms/1000).toFixed(1)+' dtk',(b.ms/1000).toFixed(1)+' dtk')+'</table><div class="row">'+(D.gone?'':D.host?'<button class="p" id="dre">Main lagi</button>':'<span class="m">Menunggu tuan rumah…</span>')+'<button id="dx">Keluar</button></div></div>'}
@@ -518,4 +668,5 @@ root.addEventListener('change',e=>{if(!D)return;if(e.target.id==='dlv')D.cfg.lv=
 })();
 
 show(1);
+
 })();

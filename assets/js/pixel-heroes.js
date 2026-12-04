@@ -1,3 +1,4 @@
+
 /*! PixelHeroes 1.1 (1.0 + lawan pahlawan, cermin, K.O. rebah)
  * 8 karakter game pixel + efek skill, serangan terakhir, ultimate, dan suara.
  * Semua gambar dan suara dibuat langsung lewat kode (tanpa file gambar atau audio).
@@ -5186,3 +5187,4 @@ const PixelHeroes = {
 };
 if (typeof window !== 'undefined') window.PixelHeroes = PixelHeroes;
 })();
+

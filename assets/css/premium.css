@@ -1,25 +1,44 @@
-/* Pintu Materi premium: kartu lebar horizontal dengan ikon permata beranimasi.
-   Dipakai di belajar.html. Memakai kartu .help sebagai dasar, jadi warna, hover, dan mode gelap ikut gaya situs. */
-.help.prem-door{display:flex;align-items:center;gap:20px;width:100%;height:auto;min-height:0;margin:0 0 22px;text-align:left;position:relative}
-.help.door-wide.prem-door{margin:0}
-.prem-door .prem-body{flex:1;min-width:0}
-.prem-door .prem-tag{display:inline-flex;align-items:center;gap:7px;margin:0 0 8px;padding:5px 11px;border:1px solid var(--line-strong);border-radius:999px;font:500 .7rem/1 "Martian Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
-.prem-door .prem-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g-warm)}
-.prem-door h3{margin:0 0 6px}
-.prem-door p{margin:0}
-.prem-door .go{margin:0 0 0 auto;white-space:nowrap}
-.help.prem-door .prem-ic{position:relative;flex:none;margin:0;overflow:visible;background:var(--g-warm)}
-.prem-ic svg{animation:premFloat 3.6s ease-in-out infinite}
-.prem-ic::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%) 100% 0/250% 100% no-repeat;animation:premShine 3.2s ease-in-out infinite}
-.prem-spark{position:absolute;display:block;background:var(--g-warm);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:premTwinkle 2.8s ease-in-out infinite}
-.prem-spark.s1{top:-7px;right:-7px;width:16px;height:16px}
-.prem-spark.s2{bottom:-5px;left:-7px;width:11px;height:11px;animation-delay:1.3s}
-@keyframes premFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-5deg)}}
-@keyframes premShine{0%,45%{background-position:100% 0}100%{background-position:0% 0}}
-@keyframes premTwinkle{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
-@media (max-width:640px){
-  .help.prem-door{flex-wrap:wrap;gap:14px}
-  .prem-door .go{width:100%;margin:0}
-}
-/* Gerak tenang: dimatikan kalau kelas .calm dinyalakan lagi */
-.calm .prem-ic svg,.calm .prem-ic::after,.calm .prem-spark{animation:none}
+/* premium.css — halaman Materi premium dan kartu Ergonomi. Aman untuk tema terang dan gelap (panggungnya selalu gelap). */
+.pm-grid{display:grid;gap:24px;margin:26px 0 8px}
+.pm-card{position:relative;overflow:hidden;border-radius:22px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.07);box-shadow:0 22px 60px -30px rgba(19,17,27,.55)}
+.pm-stage{position:relative;isolation:isolate;overflow:hidden;padding:24px 20px 18px;color:#fff;background:radial-gradient(120% 140% at 8% -20%,#2d4fb4 0,#131a40 50%,#090b1d 100%)}
+.pm-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(2px 2px at 10% 22%,#fff9 50%,transparent),radial-gradient(2px 2px at 78% 14%,#fff9 50%,transparent),radial-gradient(1.5px 1.5px at 56% 64%,#fff7 50%,transparent),radial-gradient(1.5px 1.5px at 90% 78%,#fff7 50%,transparent),radial-gradient(1.5px 1.5px at 30% 86%,#fff7 50%,transparent);animation:pmTw 3.6s ease-in-out infinite alternate}
+.pm-kick{margin:0 0 8px;font:500 .68rem/1.4 "Martian Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#bcd2ff}
+.pm-title{margin:0;font:800 clamp(2rem,7.4vw,3.3rem)/1.04 "Fraunces",Georgia,serif;letter-spacing:-.01em;color:#fff}
+.pm-title i{font-style:normal;padding:0 .12em;color:#9ec3ff}
+.pm-bloom{position:relative;display:inline-block;isolation:isolate;color:transparent;background:linear-gradient(100deg,#5DBDEE 0%,#FFCC55 34%,#fff4c4 50%,#FFCC55 62%,#FF8A5C 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;animation:pmSweep 5.5s linear infinite}
+.pm-bloom::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;color:transparent;background:inherit;-webkit-background-clip:text;background-clip:text;filter:blur(.3em) brightness(1.3);animation:pmPulse 2.8s ease-in-out infinite}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){.pm-bloom{color:#FFCC55}.pm-bloom::before{display:none}}
+.pm-soon{margin-top:18px}
+.pm-st{display:flex;align-items:center;gap:4px;min-height:1.6em;margin:0 0 10px;font:500 .74rem/1.5 "Martian Mono",ui-monospace,monospace;color:#FFCC55;text-shadow:0 0 14px rgba(255,204,85,.55)}
+.pm-caret{width:.55em;height:1.05em;background:#FFCC55;animation:pmBlink 1s steps(1) infinite}
+.pm-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0;padding:0;list-style:none}
+.pm-tile{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.22);border-radius:8px;background:#0a0d1f;animation:pmFloat 4.2s ease-in-out infinite;animation-delay:calc(var(--i)*-.55s)}
+.pm-tile img{display:block;width:100%;height:auto;aspect-ratio:1/.93;object-fit:cover;filter:blur(1.5px) saturate(1.15)}
+.pm-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 65%);transform:translateX(-120%);animation:pmShine 3.6s ease-in-out infinite;animation-delay:calc(var(--i)*.3s)}
+.pm-body{padding:20px 20px 22px}
+.pm-body>p{margin:0 0 14px;line-height:1.6}
+.pm-facts{display:grid;gap:9px;margin:0 0 18px;padding:0;list-style:none}
+.pm-facts li{position:relative;padding-left:1.6em;line-height:1.5}
+.pm-facts li::before{content:"";position:absolute;left:0;top:.42em;width:.72em;height:.72em;border-radius:50%;background:linear-gradient(135deg,#5DBDEE,#FFCC55,#FF8A5C)}
+.pm-offer{margin:0 0 16px;padding:13px 15px;border:1.5px dashed rgba(127,127,127,.5);border-radius:14px;background:rgba(255,204,85,.1)}
+.pm-offer p{margin:0}
+.pm-offer-t{font-weight:700;font-size:1.05rem}.pm-offer-s{margin-top:4px;line-height:1.5;opacity:.85}
+.pm-offer[data-state="free"] .pm-offer-t{background:linear-gradient(90deg,#5DBDEE,#FFCC55,#FF8A5C);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pm-cta{margin:0}
+@keyframes pmSweep{to{background-position:-240% 0}}
+@keyframes pmPulse{0%,100%{opacity:.5;filter:blur(.26em) brightness(1.1)}50%{opacity:1;filter:blur(.42em) brightness(1.55)}}
+@keyframes pmBlink{50%{opacity:0}}@keyframes pmTw{from{opacity:.35}to{opacity:1}}
+@keyframes pmFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pmShine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+/* gerak tenang: dimatikan kalau kelas .calm dinyalakan lagi di html */
+.calm .pm-bloom,.calm .pm-bloom::before,.calm .pm-stage::before,.calm .pm-tile,.calm .pm-tile::after,.calm .pm-caret{animation:none}
+
+/* ===== scene pixel Skylie + efek sihir (kartu Ergonomi) ===== */
+.pm-txt{position:relative;z-index:1}
+.pm-scene{position:relative;height:290px;margin:12px -20px -18px;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.pm-fx{position:absolute;inset:0;width:100%;height:100%}
+.pm-glow{filter:blur(9px) saturate(1.5) brightness(1.45);mix-blend-mode:screen;pointer-events:none}
+.pm-scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(5,6,20,.2) 0 1px,transparent 1px 3px),radial-gradient(85% 75% at 50% 48%,transparent 55%,rgba(5,6,20,.55))}
+@media(min-width:760px){.pm-stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:stretch;padding:0 0 0 26px}.pm-txt{padding:26px 0 20px}.pm-scene{height:auto;min-height:400px;margin:0}}
+.pm-tip{margin:12px 0 0;font-size:.9rem;line-height:1.5;opacity:.85}

@@ -32,7 +32,7 @@
   "url": "https://musholirafi.my.id/kebijakan-privasi.html",
   "name": "Kebijakan privasi",
   "inLanguage": "id-ID",
-  "dateModified": "2026-11-07",
+  "dateModified": "2026-12-02",
   "isPartOf": { "@id": "https://musholirafi.my.id/#website" }
 }
 </script>
@@ -82,7 +82,7 @@
     <div class="wrap article">
       <nav class="crumbs" aria-label="Lokasi halaman"><a href="./">Beranda</a><span aria-hidden="true">/</span><span>Kebijakan privasi</span></nav>
       <h1 data-reveal>Kebijakan <span class="squig">privasi<svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8C14 2 26 2 38 7S62 12 74 7 98 2 118 6"/></svg></span></h1>
-      <div class="meta"><span>Berlaku sejak 10 November 2026</span><span>Bacaan 3 menit</span></div>
+      <div class="meta"><span>Berlaku sejak 2 Desember 2026</span><span>Bacaan 3 menit</span></div>
       <p class="lead" data-reveal>Singkatnya, website ini tidak memasang iklan dan tidak memakai pelacak. Pengaturan kecil tersimpan di browsermu sendiri. Saat kamu membuat pesanan, data pesanan masuk ke Google Sheet milikku supaya file bisa kukirim ke emailmu setelah pembayaran kucek.</p>
 
       <ul class="toc">
@@ -104,6 +104,8 @@
               <tr><td><code>mr-cart</code></td><td>Isi keranjang belanja</td><td>Sampai kamu hapus</td></tr>
               <tr><td><code>mr-cat</code></td><td>Kategori toko yang terakhir kamu buka</td><td>Sampai kamu hapus</td></tr>
               <tr><td><code>mr-last-order</code></td><td>Ringkasan pesanan terakhir: nomor pesanan, daftar produk, kode promo bila ada, total, serta nama, nomor WhatsApp, email, dan catatan yang kamu isi di formulir</td><td>Sampai kamu hapus</td></tr>
+              <tr><td><code>mr-akses-ergo</code></td><td>Penanda bahwa kode akses game Ergonomi Desain x Ambastronge Pixel Games sudah kamu masukkan di perangkat ini. Yang tersimpan hanya sandi acak dari kodenya, bukan kodenya</td><td>Sampai kamu hapus</td></tr>
+              <tr><td><code>ergo.hero</code>, <code>ergo.duel</code></td><td>Karakter yang terakhir kamu pilih dan nama yang kamu pakai untuk duel di game Ergonomi</td><td>Sampai kamu hapus</td></tr>
               <tr><td><code>mr-season-preview</code>, <code>mr-draft-hidden</code></td><td>Pengaturan pratinjau saat website masih versi draf</td><td>Hilang saat tab ditutup</td></tr>
             </tbody>
           </table>
@@ -122,6 +124,7 @@
           <li>Setelah pesan terkirim, data pesanan ada di percakapan WhatsApp antara kamu dan aku. Aku memakainya hanya untuk memproses pesanan, mengirim file, dan menjadwalkan bimbel.</li>
           <li>Aku tidak menjual, menyewakan, atau membagikan datamu ke pihak lain.</li>
           <li>Pembayaran dilakukan lewat transfer atau QRIS secara manual. Aku tidak akan pernah meminta kode OTP, PIN, atau password apa pun.</li>
+          <li>Untuk akses game Ergonomi setelah masa gratis, kamu membayar lewat QRIS lalu menghubungiku lewat WhatsApp. Aku memakai nomor WhatsApp dan bukti pembayaranmu hanya untuk mengecek pembayaran dan mengirim kode akses.</li>
         </ul>
 
         <h2 id="pihak-ketiga" data-reveal>Layanan pihak ketiga</h2>
@@ -130,6 +133,7 @@
           <li><strong>Google Fonts.</strong> Huruf di website ini dimuat dari server Google, sehingga Google bisa melihat alamat IP perangkatmu saat halaman dibuka.</li>
           <li><strong>WhatsApp.</strong> Tombol pesan membuka WhatsApp dengan pesan yang sudah tersusun.</li>
           <li><strong>Google Sheets.</strong> Formulir newsletter menyimpan emailmu di Google Sheet milikku lewat Google Apps Script. Emailmu hanya kupakai untuk mengirim newsletter, info diskon, dan kode promo, dan dikirim dengan BCC sehingga pelanggan lain tidak bisa melihatnya. Balas emailnya dengan kata BERHENTI kapan saja, dan emailmu kuhapus dari daftar. Data pesanan disimpan terpisah di Google Sheet lain milikku, dan email berisi file dikirim dari Gmail milikku.</li>
+          <li><strong>Game Ergonomi (duel online).</strong> Saat duel 1 lawan 1, nama yang kamu isi, karakter yang kamu pilih, dan hasil jawabanmu dikirim ke lawanmu lewat layanan pesan publik gratis (EMQX, HiveMQ, dan Mosquitto). Pesan itu bisa terlihat oleh orang yang menebak kode ruangannya, jadi jangan memakai nama asli kalau kamu tidak mau. Aku tidak menyimpan isi duel.</li>
           <li><strong>Discord, Lynk.id, dan LinkedIn.</strong> Tautan ke kelas Discord, toko lama di Lynk.id, dan profil LinkedIn membuka situs masing-masing.</li>
         </ul>
 
@@ -173,7 +177,7 @@
   var b = document.getElementById("clear-local");
   if (!b) return;
   b.addEventListener("click", function () {
-    var keys = ["mr-theme", "mr-motion", "mr-cart", "mr-cat", "mr-last-order"];
+    var keys = ["mr-theme", "mr-motion", "mr-cart", "mr-cat", "mr-last-order", "mr-akses-ergo", "ergo.hero", "ergo.duel"];
     try { keys.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
     try { ["mr-season-preview", "mr-draft-hidden"].forEach(function (k) { sessionStorage.removeItem(k); }); } catch (e) {}
     document.documentElement.removeAttribute("data-theme");
