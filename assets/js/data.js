@@ -47,6 +47,27 @@ window.SITE = {
     uniqueCode: true                   // tambah 1 sampai 199 rupiah supaya pembayaran gampang dicocokkan
   },
 
+  /* Game "Ergonomi Desain x Ambastronge Pixel Games" (dibaca ergo-gate.js dan premium.js).
+     Kode akses dibuat lewat tools/kode-akses.html. Yang disimpan di sini hanya hash, bukan kodenya. */
+  ergoGame: {
+    launchAt: "2026-12-05T08:00:00+07:00",   // kapan game dibuka (WIB). Sebelum jam ini pengunjung melihat hitung mundur
+    freeHours: 10,                            // gratis berapa jam sejak launchAt, setelah itu berbayar
+    price: 2000,                              // harga setelah masa gratis, dalam rupiah
+    musicUrl: "",                             // file musik yang kamu punya izinnya, misal "assets/audio/ergo-bgm.mp3". Kosong = tanpa musik. Link YouTube tidak bisa dipakai
+    codeHashes: [
+      "43a2d27ed4bacdb8032393d5a025b9ece3db506bf0ade31a5a0680d56b3fbe5d",
+      "f57cba489277f762d81dff14d752c44ae5186c87e865d0876f0337f703ed4a7f",
+      "3199dc97348a44b919c7290aabc54661b9c73537ed651294ff979d95a5a196a0",
+      "a9e3fc3fab3d83a630af8d74f6abf638dffba6f8a345c851bc72a3af6a52bbfe",
+      "1d6515f600911911892fab2121a522fe3eecc0dd328ea64769eae02babff44e3",
+      "58471a2b5d424a77bfac5b9a882e22336c07537ea43a627fecabcf83ede41b54",
+      "e07d23e22c0f989619100e04e96eeada1312fc0f2038b7a4b25fcf84932b19fe",
+      "62f91091029939ae1fbaf92a9a5696481b9277aca42a9565fe53c487d2bf2c1a",
+      "604e76dfec2c8f68b24d666a877a2edf838b946669cd22f954a4f9974ffd94a0",
+      "945a7df34adb025a34f93db8ccd81fa466ca2d6d353be6f9cbb40db25d947947",
+    ]
+  },
+
   /* icon: linkedin | substack | lynk | instagram | tiktok | youtube | discord | x | facebook */
   socials: [
     { label: "LinkedIn",  handle: "musholirafi", url: "https://www.linkedin.com/in/musholirafi/", icon: "linkedin" },

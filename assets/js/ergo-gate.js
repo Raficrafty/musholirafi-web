@@ -7,7 +7,7 @@ const KEY='mr-akses-ergo',SALT='ergo-arena|',$=(s,r)=>(r||document).querySelecto
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
 const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 const root=document.documentElement;root.classList.add('eg-wait');
-window.ERGO_BGM_URL=C.musicUrl||'';
+window.ERGO_BGM_URL=/youtu\.?be/i.test(C.musicUrl||'')?'':(C.musicUrl||'');  // link YouTube bukan file audio, diabaikan
 
 /* ---------- SHA-256 (domain publik), cuma untuk mencocokkan kode akses dengan daftar hash di data.js ---------- */
 function sha256(ascii){
