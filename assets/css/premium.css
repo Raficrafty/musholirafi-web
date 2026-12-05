@@ -34,11 +34,17 @@
 /* gerak tenang: dimatikan kalau kelas .calm dinyalakan lagi di html */
 .calm .pm-bloom,.calm .pm-bloom::before,.calm .pm-stage::before,.calm .pm-tile,.calm .pm-tile::after,.calm .pm-caret{animation:none}
 
-/* ===== scene pixel Skylie + efek sihir (kartu Ergonomi) ===== */
+
+/* ===== scene pixel Skylie + efek sihir (kartu Ergonomi): kanvas memenuhi seluruh panggung supaya latarnya menyatu ===== */
+.pm-stage{position:relative;touch-action:pan-y;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .pm-txt{position:relative;z-index:1}
-.pm-scene{position:relative;height:290px;margin:12px -20px -18px;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
-.pm-fx{position:absolute;inset:0;width:100%;height:100%}
-.pm-glow{filter:blur(9px) saturate(1.5) brightness(1.45);mix-blend-mode:screen;pointer-events:none}
-.pm-scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(5,6,20,.2) 0 1px,transparent 1px 3px),radial-gradient(85% 75% at 50% 48%,transparent 55%,rgba(5,6,20,.55))}
-@media(min-width:760px){.pm-stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:stretch;padding:0 0 0 26px}.pm-txt{padding:26px 0 20px}.pm-scene{height:auto;min-height:400px;margin:0}}
+.pm-fx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+canvas.pm-fx:not(.pm-glow){image-rendering:pixelated}
+.pm-glow{filter:blur(6px) saturate(1.5) brightness(1.45);mix-blend-mode:screen}
+.pm-scene{position:relative;height:360px;margin:6px 0 -10px}
+.pm-say{position:absolute;z-index:2;left:8px;top:6px;padding:7px 11px;background:#fff;color:#17163a;font:700 .82rem/1.35 "Plus Jakarta Sans",system-ui,sans-serif;white-space:nowrap;border:2px solid #17163a;border-radius:6px;box-shadow:3px 3px 0 rgba(0,0,0,.35);opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s;pointer-events:none}
+.pm-say.on{opacity:1;transform:none}
+.pm-say::after{content:"";position:absolute;left:var(--tx,24px);bottom:-8px;width:10px;height:10px;background:#fff;border-right:2px solid #17163a;border-bottom:2px solid #17163a;transform:rotate(45deg)}
+.calm .pm-say{display:none}
+@media(min-width:760px){.pm-stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:stretch;padding:0 0 0 26px}.pm-txt{padding:26px 0 20px}.pm-scene{height:auto;min-height:480px;margin:0}}
 .pm-tip{margin:12px 0 0;font-size:.9rem;line-height:1.5;opacity:.85}
